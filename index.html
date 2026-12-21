@@ -351,6 +351,207 @@
             overflow-wrap: break-word;
         }
 
+        .dict-word-trigger {
+            cursor: pointer;
+            border-bottom: 1.5px dashed transparent;
+            transition: color 0.15s, border-color 0.15s;
+            display: inline-block;
+        }
+
+        .dict-word-trigger:hover {
+            color: var(--primary);
+            border-bottom-color: #93c5fd;
+        }
+
+        /* Dictionary Popover (Desktop Tooltip / Mobile Bottom Sheet) */
+        .dict-popover {
+            position: fixed;
+            z-index: 1800;
+            width: min(360px, calc(100vw - 24px));
+            background: #ffffff;
+            border: 1px solid var(--border-strong);
+            border-radius: 14px;
+            box-shadow: 0 18px 42px rgba(15, 23, 42, 0.22);
+            padding: 14px 16px;
+            text-align: left;
+            opacity: 0;
+            pointer-events: none;
+            transform: translateY(6px);
+            transition: opacity 0.16s ease, transform 0.16s ease;
+        }
+
+        .dict-popover.open {
+            opacity: 1;
+            pointer-events: auto;
+            transform: translateY(0);
+        }
+
+        .dict-pop-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            margin-bottom: 8px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .dict-pop-word-wrap {
+            display: flex;
+            align-items: baseline;
+            gap: 8px;
+            flex-wrap: wrap;
+            min-width: 0;
+        }
+
+        .dict-pop-word {
+            font-size: 17px;
+            font-weight: 800;
+            color: var(--text-main);
+        }
+
+        .dict-pop-phonetic {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--purple);
+            font-family: 'Segoe UI', 'Lucida Sans Unicode', sans-serif;
+        }
+
+        .dict-pop-actions {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            flex-shrink: 0;
+        }
+
+        .dict-audio-btn {
+            background: #eff6ff;
+            color: var(--primary);
+            border: 1px solid #bfdbfe;
+            border-radius: 8px;
+            padding: 4px 8px;
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+            line-height: 1.2;
+        }
+
+        .dict-audio-btn:hover {
+            background: #dbeafe;
+        }
+
+        .dict-close-btn {
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            font-size: 18px;
+            cursor: pointer;
+            padding: 2px 6px;
+            border-radius: 6px;
+            line-height: 1;
+        }
+
+        .dict-close-btn:hover {
+            background: #f1f5f9;
+            color: var(--text-main);
+        }
+
+        .dict-ko-meaning {
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 8px;
+            line-height: 1.45;
+            word-break: keep-all;
+        }
+
+        .dict-en-list {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            margin-bottom: 10px;
+            font-size: 12.5px;
+            color: var(--text-sub);
+            line-height: 1.45;
+        }
+
+        .dict-en-item {
+            display: flex;
+            gap: 6px;
+            align-items: flex-start;
+        }
+
+        .dict-pos-badge {
+            display: inline-block;
+            flex-shrink: 0;
+            background: #f1f5f9;
+            color: #334155;
+            border: 1px solid var(--border);
+            border-radius: 5px;
+            padding: 1px 6px;
+            font-size: 11px;
+            font-weight: 800;
+            text-transform: lowercase;
+        }
+
+        .dict-example {
+            font-size: 12px;
+            color: var(--text-muted);
+            font-style: italic;
+            margin-top: 2px;
+        }
+
+        .dict-spoiler-box {
+            background: var(--surface-muted);
+            border: 1px dashed var(--border-strong);
+            border-radius: 8px;
+            padding: 10px 12px;
+            font-size: 12.5px;
+            color: var(--text-muted);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 10px;
+        }
+
+        .dict-pop-links {
+            display: flex;
+            gap: 8px;
+            padding-top: 8px;
+            border-top: 1px solid var(--border);
+            font-size: 12px;
+        }
+
+        .dict-ext-link {
+            color: var(--text-sub);
+            text-decoration: none;
+            font-weight: 700;
+            padding: 4px 8px;
+            border-radius: 6px;
+            background: #f8fafc;
+            border: 1px solid var(--border);
+            transition: background-color 0.15s, color 0.15s;
+        }
+
+        .dict-ext-link:hover {
+            background: #eff6ff;
+            color: var(--primary);
+            border-color: #bfdbfe;
+        }
+
+        @media (max-width: 768px) {
+            .dict-popover {
+                left: 12px !important;
+                right: 12px !important;
+                bottom: 14px !important;
+                top: auto !important;
+                width: auto;
+                max-height: 60dvh;
+                overflow-y: auto;
+            }
+        }
+
         .word-cell-inner {
             display: inline-flex;
             align-items: center;
@@ -1281,6 +1482,9 @@
     </div>
 </div>
 
+<!-- Dictionary Popover -->
+<div id="dict-popover" class="dict-popover" role="tooltip" aria-hidden="true"></div>
+
 <!-- Hidden File Input for JSON Import -->
 <input type="file" id="json-file-input" accept=".json,application/json" class="hidden">
 
@@ -1315,6 +1519,7 @@
 
     let currentView = 'test';
     let currentQuestions = [];
+    let isCurrentTestGraded = false;
     let isMeaningHidden = false;
     let incorrectWords = [];
     let myBookList = [];
@@ -1616,6 +1821,7 @@
     // ---------- View Switching ----------
     function switchView(viewName) {
         currentView = viewName;
+        if (typeof closeDictPopover === 'function') closeDictPopover();
         ['test', 'book', 'note', 'manage', 'history'].forEach(v => {
             document.getElementById(`${v}-view`).classList.toggle('hidden', v !== viewName);
         });
@@ -1679,6 +1885,13 @@
         }
     }
 
+    function renderWordTrigger(word, meanings, context, idAttr = '') {
+        const safeWord = escapeHtml(word);
+        const safeMeanings = escapeHtml(normalizeMeanings(meanings).join(', '));
+        const idPart = idAttr ? ` id="${idAttr}"` : '';
+        return `<span${idPart} class="dict-word-trigger" data-word="${safeWord}" data-meanings="${safeMeanings}" data-context="${context}">${safeWord}</span>`;
+    }
+
     function renderTestRows() {
         const tbody = document.getElementById('test-body');
         tbody.innerHTML = '';
@@ -1690,7 +1903,7 @@
                 <td class="col-no">${index + 1}</td>
                 <td class="word-cell" oncontextmenu="openTestWordEdit(event, ${index})" title="우클릭 또는 연필 버튼으로 수정">
                     <div class="word-cell-inner">
-                        <span id="test-word-${index}">${escapeHtml(q.word)}</span>
+                        ${renderWordTrigger(q.word, q.meanings, 'test', `test-word-${index}`)}
                         <button type="button" class="inline-edit-trigger" tabindex="-1" onclick="openTestWordEdit(event, ${index})" title="단어 및 뜻 수정" aria-label="단어 수정">✏️</button>
                     </div>
                 </td>
@@ -1742,7 +1955,11 @@
                 currentQuestions[testIndex].userEdited = true;
 
                 const wordSpan = document.getElementById(`test-word-${testIndex}`);
-                if (wordSpan) wordSpan.textContent = updatedWord;
+                if (wordSpan) {
+                    wordSpan.textContent = updatedWord;
+                    wordSpan.setAttribute('data-word', updatedWord);
+                    wordSpan.setAttribute('data-meanings', updatedMeanings.join(', '));
+                }
 
                 const noteIndex = incorrectWords.findIndex(n => n.word === originalWord);
                 if (noteIndex !== -1) {
@@ -1767,6 +1984,8 @@
 
     function startTestWithData(wordData, limit = getTestLimit()) {
         if (!wordData || wordData.length === 0) return;
+        isCurrentTestGraded = false;
+        closeDictPopover();
         document.getElementById('score-board').innerHTML = '';
 
         wordData.forEach(w => {
@@ -1814,6 +2033,8 @@
             showToast('현재 출제된 단어가 없습니다.', 'warning');
             return;
         }
+        isCurrentTestGraded = false;
+        closeDictPopover();
         currentQuestions = shuffleArray(currentQuestions);
         renderTestRows();
         document.getElementById('score-board').innerHTML = '<span class="score-pill">단어 순서를 섞었습니다. 다시 풀어보세요!</span>';
@@ -1971,6 +2192,7 @@
 
         safeSetStorage('incorrectWords', incorrectWords);
         updateNavBadges();
+        isCurrentTestGraded = true;
 
         const pct = Math.round((finalScore / total) * 100);
         document.getElementById('score-board').innerHTML = `<span class="score-pill">결과: ${finalScore} / ${total} 점 (${pct}%)</span>`;
@@ -1999,7 +2221,7 @@
             const tr = document.createElement('tr');
             tr.innerHTML = `
                 <td class="col-no">${index + 1}</td>
-                <td class="word-cell">${escapeHtml(item.word)}</td>
+                <td class="word-cell">${renderWordTrigger(item.word, safeMeanings, 'book')}</td>
                 <td class="meaning-cell">
                     <div class="meaning-box ${hideClass}" onclick="toggleReveal(this)">${escapeHtml(safeMeanings.join(', '))}</div>
                 </td>
@@ -2109,7 +2331,7 @@
             const tr = document.createElement('tr');
             tr.innerHTML = `
                 <td class="col-no">${index + 1}</td>
-                <td class="word-cell" style="color: var(--danger);">${escapeHtml(q.word)}</td>
+                <td class="word-cell" style="color: var(--danger);">${renderWordTrigger(q.word, safeMeanings, 'note')}</td>
                 <td class="meaning-cell">
                     <div class="meaning-box ${hideClass}" onclick="toggleReveal(this)">${escapeHtml(safeMeanings.join(', '))}</div>
                 </td>
@@ -2306,7 +2528,7 @@
             const tr = document.createElement('tr');
             tr.innerHTML = `
                 <td class="col-no">${idx + 1}</td>
-                <td class="word-cell">${escapeHtml(item.word)}</td>
+                <td class="word-cell">${renderWordTrigger(item.word, safeMeanings, 'manage')}</td>
                 <td class="meaning-cell"><div class="meaning-box">${escapeHtml(safeMeanings.join(', '))}</div></td>
                 <td class="action-cell">
                     <button class="btn btn-warning btn-sm" onclick="editManageWord(${idx})">수정</button>
@@ -2463,7 +2685,7 @@
             tr.innerHTML = `
                 <td class="col-check"><input type="checkbox" class="history-checkbox" data-index="${index}" data-date="${escapeHtml(date)}" style="cursor:pointer; transform: scale(1.15);"></td>
                 <td class="col-no">${index + 1}</td>
-                <td class="word-cell">${escapeHtml(item.word)}</td>
+                <td class="word-cell">${renderWordTrigger(item.word, safeMeanings, 'history')}</td>
                 <td class="meaning-cell">
                     <div class="meaning-box ${hideClass}" onclick="toggleReveal(this)">${escapeHtml(safeMeanings.join(', '))}</div>
                 </td>
@@ -2770,6 +2992,281 @@
         };
         reader.readAsText(file, 'utf-8');
     }
+
+    // ---------- Dictionary Popover (Desktop Hover / Mobile Touch) ----------
+    const dictCache = new Map();
+    let dictOpenTimer = null;
+    let dictCloseTimer = null;
+    let activeDictState = null; // { word, meanings, context, anchorEl, forceReveal }
+    let activeAudioObj = null;
+
+    function isDesktopHoverDevice() {
+        return window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+    }
+
+    async function fetchDictionaryEntry(word) {
+        const key = word.trim().toLowerCase();
+        if (dictCache.has(key)) return dictCache.get(key);
+
+        try {
+            const cachedStr = sessionStorage.getItem('dict_v1_' + key);
+            if (cachedStr) {
+                const parsed = JSON.parse(cachedStr);
+                dictCache.set(key, parsed);
+                return parsed;
+            }
+        } catch (e) {}
+
+        try {
+            const res = await fetch(`https://api.dictionaryapi.dev/api/v2/entries/en/${encodeURIComponent(key)}`);
+            if (!res.ok) {
+                const empty = { phonetic: '', audio: '', defs: [] };
+                dictCache.set(key, empty);
+                return empty;
+            }
+            const data = await res.json();
+            const entry = Array.isArray(data) ? data[0] : null;
+            let phonetic = (entry && entry.phonetic) || '';
+            let audio = '';
+            if (entry && Array.isArray(entry.phonetics)) {
+                for (const p of entry.phonetics) {
+                    if (!phonetic && p.text) phonetic = p.text;
+                    if (!audio && p.audio) audio = p.audio;
+                }
+            }
+            const defs = [];
+            if (entry && Array.isArray(entry.meanings)) {
+                for (const m of entry.meanings) {
+                    const pos = m.partOfSpeech || '';
+                    const firstDef = Array.isArray(m.definitions) && m.definitions[0];
+                    if (firstDef && firstDef.definition) {
+                        defs.push({
+                            pos,
+                            definition: firstDef.definition,
+                            example: firstDef.example || ''
+                        });
+                    }
+                    if (defs.length >= 2) break;
+                }
+            }
+            const result = { phonetic, audio, defs };
+            dictCache.set(key, result);
+            try { sessionStorage.setItem('dict_v1_' + key, JSON.stringify(result)); } catch (e) {}
+            return result;
+        } catch (e) {
+            return { phonetic: '', audio: '', defs: [] };
+        }
+    }
+
+    function playWordPronunciation(word, audioUrl) {
+        if (audioUrl) {
+            try {
+                if (activeAudioObj) {
+                    activeAudioObj.pause();
+                    activeAudioObj = null;
+                }
+                activeAudioObj = new Audio(audioUrl);
+                activeAudioObj.play().catch(() => speakWordTTS(word));
+                return;
+            } catch (e) {}
+        }
+        speakWordTTS(word);
+    }
+
+    function speakWordTTS(word) {
+        if ('speechSynthesis' in window) {
+            window.speechSynthesis.cancel();
+            const utter = new SpeechSynthesisUtterance(word);
+            utter.lang = 'en-US';
+            utter.rate = 0.95;
+            window.speechSynthesis.speak(utter);
+        } else {
+            showToast('이 브라우저에서는 음성 재생을 지원하지 않습니다.', 'warning');
+        }
+    }
+
+    function shouldHideDictMeaning(context, forceReveal) {
+        if (forceReveal) return false;
+        if (context === 'test' && !isCurrentTestGraded) return true;
+        if ((context === 'book' || context === 'note' || context === 'history') && isMeaningHidden) return true;
+        return false;
+    }
+
+    function positionDictPopover(anchorEl) {
+        const pop = document.getElementById('dict-popover');
+        if (!pop || !anchorEl || window.innerWidth <= 768) return;
+
+        const rect = anchorEl.getBoundingClientRect();
+        const popRect = pop.getBoundingClientRect();
+        const margin = 10;
+
+        let top = rect.bottom + 8;
+        if (top + popRect.height > window.innerHeight - margin) {
+            top = Math.max(margin, rect.top - popRect.height - 8);
+        }
+
+        let left = rect.left;
+        if (left + popRect.width > window.innerWidth - margin) {
+            left = Math.max(margin, window.innerWidth - popRect.width - margin);
+        }
+
+        pop.style.top = `${top}px`;
+        pop.style.left = `${left}px`;
+    }
+
+    function renderDictPopoverContent(state, dictData, loading) {
+        const pop = document.getElementById('dict-popover');
+        if (!pop) return;
+
+        const { word, meanings, context, forceReveal } = state;
+        const hiddenMeaning = shouldHideDictMeaning(context, forceReveal);
+        const phonetic = dictData ? dictData.phonetic : '';
+        const audio = dictData ? dictData.audio : '';
+        const defs = dictData ? dictData.defs : [];
+
+        const naverUrl = `https://en.dict.naver.com/#/search?query=${encodeURIComponent(word)}`;
+        const googleUrl = `https://www.google.com/search?q=${encodeURIComponent('define ' + word)}`;
+
+        let bodySection = '';
+        if (hiddenMeaning) {
+            bodySection = `
+                <div class="dict-spoiler-box">
+                    <span>🔒 시험/가리기 중에는 뜻이 숨겨집니다</span>
+                    <button type="button" class="btn btn-outline btn-sm" onclick="revealActiveDictMeaning()">뜻 보기</button>
+                </div>
+            `;
+        } else {
+            const koHtml = meanings ? `<div class="dict-ko-meaning">${escapeHtml(meanings)}</div>` : '';
+            let enHtml = '';
+            if (loading) {
+                enHtml = `<div class="dict-en-list"><span style="color: var(--text-muted);">공식 사전 발음·영영 뜻 불러오는 중...</span></div>`;
+            } else if (defs.length > 0) {
+                enHtml = `<div class="dict-en-list">${defs.map(d => `
+                    <div class="dict-en-item">
+                        ${d.pos ? `<span class="dict-pos-badge">${escapeHtml(d.pos)}</span>` : ''}
+                        <div>
+                            <div>${escapeHtml(d.definition)}</div>
+                            ${d.example ? `<div class="dict-example">"${escapeHtml(d.example)}"</div>` : ''}
+                        </div>
+                    </div>
+                `).join('')}</div>`;
+            }
+            bodySection = koHtml + enHtml;
+        }
+
+        pop.innerHTML = `
+            <div class="dict-pop-head">
+                <div class="dict-pop-word-wrap">
+                    <span class="dict-pop-word">${escapeHtml(word)}</span>
+                    ${phonetic ? `<span class="dict-pop-phonetic">${escapeHtml(phonetic)}</span>` : (loading ? `<span class="dict-pop-phonetic" style="color: var(--text-muted);">...</span>` : '')}
+                </div>
+                <div class="dict-pop-actions">
+                    <button type="button" class="dict-audio-btn" onclick="playActiveDictAudio()" title="발음 듣기">🔊 듣기</button>
+                    <button type="button" class="dict-close-btn" onclick="closeDictPopover()" aria-label="닫기">&times;</button>
+                </div>
+            </div>
+            ${bodySection}
+            <div class="dict-pop-links">
+                <a class="dict-ext-link" href="${naverUrl}" target="_blank" rel="noopener noreferrer">네이버 사전 ↗</a>
+                <a class="dict-ext-link" href="${googleUrl}" target="_blank" rel="noopener noreferrer">구글 사전 ↗</a>
+            </div>
+        `;
+        pop.dataset.audioUrl = audio || '';
+    }
+
+    function playActiveDictAudio() {
+        if (!activeDictState) return;
+        const pop = document.getElementById('dict-popover');
+        playWordPronunciation(activeDictState.word, pop ? pop.dataset.audioUrl : '');
+    }
+
+    function revealActiveDictMeaning() {
+        if (!activeDictState) return;
+        activeDictState.forceReveal = true;
+        const key = activeDictState.word.trim().toLowerCase();
+        renderDictPopoverContent(activeDictState, dictCache.get(key) || null, !dictCache.has(key));
+        positionDictPopover(activeDictState.anchorEl);
+    }
+
+    async function openDictPopover(triggerEl) {
+        if (!triggerEl) return;
+        clearTimeout(dictCloseTimer);
+
+        const word = triggerEl.getAttribute('data-word') || '';
+        const meanings = triggerEl.getAttribute('data-meanings') || '';
+        const context = triggerEl.getAttribute('data-context') || currentView;
+        if (!word) return;
+
+        const state = { word, meanings, context, anchorEl: triggerEl, forceReveal: false };
+        activeDictState = state;
+
+        const pop = document.getElementById('dict-popover');
+        const key = word.trim().toLowerCase();
+        const hasCache = dictCache.has(key);
+
+        renderDictPopoverContent(state, hasCache ? dictCache.get(key) : null, !hasCache);
+        pop.classList.add('open');
+        pop.setAttribute('aria-hidden', 'false');
+        positionDictPopover(triggerEl);
+
+        if (!hasCache) {
+            const data = await fetchDictionaryEntry(word);
+            if (activeDictState === state && pop.classList.contains('open')) {
+                renderDictPopoverContent(state, data, false);
+                positionDictPopover(triggerEl);
+            }
+        }
+    }
+
+    function closeDictPopover() {
+        clearTimeout(dictOpenTimer);
+        clearTimeout(dictCloseTimer);
+        const pop = document.getElementById('dict-popover');
+        if (pop) {
+            pop.classList.remove('open');
+            pop.setAttribute('aria-hidden', 'true');
+        }
+        activeDictState = null;
+    }
+
+    // Event delegation for desktop hover & mobile touch on all .dict-word-trigger elements
+    document.addEventListener('mouseover', (e) => {
+        if (!isDesktopHoverDevice()) return;
+        const trigger = e.target.closest('.dict-word-trigger');
+        if (trigger) {
+            clearTimeout(dictCloseTimer);
+            clearTimeout(dictOpenTimer);
+            dictOpenTimer = setTimeout(() => openDictPopover(trigger), 180);
+            return;
+        }
+        if (e.target.closest('#dict-popover')) {
+            clearTimeout(dictCloseTimer);
+        }
+    });
+
+    document.addEventListener('mouseout', (e) => {
+        if (!isDesktopHoverDevice()) return;
+        const leavingTrigger = e.target.closest('.dict-word-trigger');
+        const leavingPop = e.target.closest('#dict-popover');
+        if (leavingTrigger || leavingPop) {
+            const toEl = e.relatedTarget;
+            if (toEl && (toEl.closest('.dict-word-trigger') || toEl.closest('#dict-popover'))) return;
+            clearTimeout(dictOpenTimer);
+            dictCloseTimer = setTimeout(closeDictPopover, 220);
+        }
+    });
+
+    document.addEventListener('click', (e) => {
+        const trigger = e.target.closest('.dict-word-trigger');
+        if (trigger) {
+            e.stopPropagation();
+            openDictPopover(trigger);
+            return;
+        }
+        if (!e.target.closest('#dict-popover')) {
+            closeDictPopover();
+        }
+    });
 </script>
 
 </body>
