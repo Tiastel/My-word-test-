@@ -3011,12 +3011,46 @@
         return window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches;
     }
 
+    function stripHtmlTags(html) {
+        if (!html) return '';
+        const tmp = document.createElement('div');
+        tmp.innerHTML = html;
+        return (tmp.textContent || tmp.innerText || '').replace(/\s+/g, ' ').trim();
+    }
+
+    async function fetchWiktionaryFallback(key) {
+        try {
+            const res = await fetch(`https://en.wiktionary.org/api/rest_v1/page/definition/${encodeURIComponent(key)}`);
+            if (!res.ok) return null;
+            const data = await res.json();
+            const enList = data && Array.isArray(data.en) ? data.en : [];
+            const defs = [];
+            for (const entry of enList) {
+                const pos = (entry.partOfSpeech || '').toLowerCase();
+                const firstDef = Array.isArray(entry.definitions) && entry.definitions[0];
+                if (firstDef && firstDef.definition) {
+                    const cleanDef = stripHtmlTags(firstDef.definition);
+                    const exRaw = Array.isArray(firstDef.examples) ? firstDef.examples[0] : (firstDef.examples || '');
+                    const cleanEx = stripHtmlTags(exRaw);
+                    if (cleanDef) {
+                        defs.push({ pos, definition: cleanDef, example: cleanEx });
+                    }
+                }
+                if (defs.length >= 2) break;
+            }
+            if (defs.length === 0) return null;
+            return { phonetic: '', audio: '', defs, synonyms: [], source: 'Wiktionary' };
+        } catch (e) {
+            return null;
+        }
+    }
+
     async function fetchDictionaryEntry(word) {
         const key = word.trim().toLowerCase();
         if (dictCache.has(key)) return dictCache.get(key);
 
         try {
-            const cachedStr = sessionStorage.getItem('dict_v1_' + key);
+            const cachedStr = sessionStorage.getItem('dict_v2_' + key);
             if (cachedStr) {
                 const parsed = JSON.parse(cachedStr);
                 dictCache.set(key, parsed);
@@ -3024,45 +3058,55 @@
             }
         } catch (e) {}
 
+        let result = null;
         try {
             const res = await fetch(`https://api.dictionaryapi.dev/api/v2/entries/en/${encodeURIComponent(key)}`);
-            if (!res.ok) {
-                const empty = { phonetic: '', audio: '', defs: [] };
-                dictCache.set(key, empty);
-                return empty;
-            }
-            const data = await res.json();
-            const entry = Array.isArray(data) ? data[0] : null;
-            let phonetic = (entry && entry.phonetic) || '';
-            let audio = '';
-            if (entry && Array.isArray(entry.phonetics)) {
-                for (const p of entry.phonetics) {
-                    if (!phonetic && p.text) phonetic = p.text;
-                    if (!audio && p.audio) audio = p.audio;
-                }
-            }
-            const defs = [];
-            if (entry && Array.isArray(entry.meanings)) {
-                for (const m of entry.meanings) {
-                    const pos = m.partOfSpeech || '';
-                    const firstDef = Array.isArray(m.definitions) && m.definitions[0];
-                    if (firstDef && firstDef.definition) {
-                        defs.push({
-                            pos,
-                            definition: firstDef.definition,
-                            example: firstDef.example || ''
-                        });
+            if (res.ok) {
+                const data = await res.json();
+                const entry = Array.isArray(data) ? data[0] : null;
+                let phonetic = (entry && entry.phonetic) || '';
+                let audio = '';
+                if (entry && Array.isArray(entry.phonetics)) {
+                    for (const p of entry.phonetics) {
+                        if (!phonetic && p.text) phonetic = p.text;
+                        if (!audio && p.audio) audio = p.audio;
                     }
-                    if (defs.length >= 2) break;
                 }
+                const defs = [];
+                const synSet = new Set();
+                if (entry && Array.isArray(entry.meanings)) {
+                    for (const m of entry.meanings) {
+                        const pos = m.partOfSpeech || '';
+                        const firstDef = Array.isArray(m.definitions) && m.definitions[0];
+                        if (firstDef && firstDef.definition) {
+                            defs.push({
+                                pos,
+                                definition: firstDef.definition,
+                                example: firstDef.example || ''
+                            });
+                        }
+                        if (Array.isArray(m.synonyms)) {
+                            m.synonyms.forEach(s => { if (synSet.size < 4) synSet.add(s); });
+                        }
+                        if (defs.length >= 2) break;
+                    }
+                }
+                result = { phonetic, audio, defs, synonyms: Array.from(synSet), source: 'Wiktionary' };
             }
-            const result = { phonetic, audio, defs };
-            dictCache.set(key, result);
-            try { sessionStorage.setItem('dict_v1_' + key, JSON.stringify(result)); } catch (e) {}
-            return result;
-        } catch (e) {
-            return { phonetic: '', audio: '', defs: [] };
+        } catch (e) {}
+
+        // 1차 API에 없는 굴절형/파생어(attempted 등)는 Wikimedia 공식 Wiktionary REST API로 폴백
+        if (!result || result.defs.length === 0) {
+            const wikiRes = await fetchWiktionaryFallback(key);
+            if (wikiRes) {
+                result = result ? { ...wikiRes, phonetic: result.phonetic || wikiRes.phonetic, audio: result.audio || wikiRes.audio } : wikiRes;
+            }
         }
+
+        if (!result) result = { phonetic: '', audio: '', defs: [], synonyms: [], source: '' };
+        dictCache.set(key, result);
+        try { sessionStorage.setItem('dict_v2_' + key, JSON.stringify(result)); } catch (e) {}
+        return result;
     }
 
     function playWordPronunciation(word, audioUrl) {
@@ -3130,6 +3174,7 @@
         const phonetic = dictData ? dictData.phonetic : '';
         const audio = dictData ? dictData.audio : '';
         const defs = dictData ? dictData.defs : [];
+        const synonyms = (dictData && Array.isArray(dictData.synonyms)) ? dictData.synonyms : [];
 
         const naverUrl = `https://en.dict.naver.com/#/search?query=${encodeURIComponent(word)}`;
         const googleUrl = `https://www.google.com/search?q=${encodeURIComponent('define ' + word)}`;
@@ -3158,7 +3203,10 @@
                     </div>
                 `).join('')}</div>`;
             }
-            bodySection = koHtml + enHtml;
+            const synHtml = (!loading && synonyms.length > 0)
+                ? `<div style="font-size: 12px; color: var(--text-muted); margin-bottom: 8px;"><strong style="color: var(--text-sub);">유의어:</strong> ${escapeHtml(synonyms.join(', '))}</div>`
+                : '';
+            bodySection = koHtml + enHtml + synHtml;
         }
 
         pop.innerHTML = `
