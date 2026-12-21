@@ -2056,21 +2056,21 @@
         return matrix[b.length][a.length];
     }
 
-    // 한국어 관형형(수식형) 어미 정규화 (품사 구분은 유지하면서 시제/태 변형 허용)
-    // 예: 시도한 ↔ 시도하는 ↔ 시도된 ↔ 시도되는 / 체계적 ↔ 체계적인 / 그친 ↔ 그치는 / 수다스러운 ↔ 수다스런
+    // 한국어 관형형(수식형) 어미 정규화 (품사 및 능동/수동 구분은 유지하면서 시제/축약 변형만 허용)
+    // 예: 시도한 ↔ 시도하는 (능동끼리) / 포함된 ↔ 포함되는 (수동끼리) / 체계적 ↔ 체계적인 / 그친 ↔ 그치는
     function normalizeKoreanModifier(text) {
         if (!text || text.length < 2) return text;
 
-        // 1. ~하다 / ~되다 계열 관형형 (어간 2글자 이상: 시도한/시도하는/시도된/시도되는 등)
-        const haDoeMatch = text.match(/^(.{2,})(했던|되었던|하던|되던|하는|되는|한|된|할|될)$/);
-        if (haDoeMatch) {
-            return haDoeMatch[1] + '<MOD_HD>';
+        // 1. 능동 ~하다 계열 관형형 (시도한 ↔ 시도하는 ↔ 시도했던 ↔ 시도할)
+        const haMatch = text.match(/^(.+)(했던|하던|하는|한|할)$/);
+        if (haMatch && haMatch[1].length >= 1) {
+            return haMatch[1] + '<MOD_HA>';
         }
 
-        // 2. 1글자 어간 ~하다 계열 (변한/변하는, 취한/취하는 등)
-        const shortHaMatch = text.match(/^([가-힣])(했던|하던|하는|한|할)$/);
-        if (shortHaMatch) {
-            return shortHaMatch[1] + '<MOD_HA>';
+        // 2. 수동 ~되다 계열 관형형 (포함된 ↔ 포함되는 ↔ 포함되었던 ↔ 포함될)
+        const doeMatch = text.match(/^(.{2,})(되었던|되던|되는|된|될)$/);
+        if (doeMatch) {
+            return doeMatch[1] + '<MOD_DOE>';
         }
 
         // 3. ~시키다 / ~받다 관형형
@@ -2140,7 +2140,14 @@
                 });
                 if (isSynonymMatch) return true;
 
-                if (cleanMeaning.length >= 4 && cleanInput.length >= 4) {
+                // 능동(~한/~하는/~하다)과 수동(~된/~되는/~되다)이 서로 다르면 오타 허용에서 제외
+                const isVoiceConflict =
+                    (normInput.endsWith('<MOD_HA>') && normMeaning.endsWith('<MOD_DOE>')) ||
+                    (normInput.endsWith('<MOD_DOE>') && normMeaning.endsWith('<MOD_HA>')) ||
+                    (cleanInput.endsWith('하다') && cleanMeaning.endsWith('되다')) ||
+                    (cleanInput.endsWith('되다') && cleanMeaning.endsWith('하다'));
+
+                if (!isVoiceConflict && cleanMeaning.length >= 4 && cleanInput.length >= 4) {
                     if (getEditDistance(cleanMeaning, cleanInput) <= 1) return true;
                 }
                 return false;
