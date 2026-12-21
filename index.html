@@ -1835,14 +1835,75 @@
         return matrix[b.length][a.length];
     }
 
+    // 한국어 관형형(수식형) 어미 정규화 (품사 구분은 유지하면서 시제/태 변형 허용)
+    // 예: 시도한 ↔ 시도하는 ↔ 시도된 ↔ 시도되는 / 체계적 ↔ 체계적인 / 그친 ↔ 그치는 / 수다스러운 ↔ 수다스런
+    function normalizeKoreanModifier(text) {
+        if (!text || text.length < 2) return text;
+
+        // 1. ~하다 / ~되다 계열 관형형 (어간 2글자 이상: 시도한/시도하는/시도된/시도되는 등)
+        const haDoeMatch = text.match(/^(.{2,})(했던|되었던|하던|되던|하는|되는|한|된|할|될)$/);
+        if (haDoeMatch) {
+            return haDoeMatch[1] + '<MOD_HD>';
+        }
+
+        // 2. 1글자 어간 ~하다 계열 (변한/변하는, 취한/취하는 등)
+        const shortHaMatch = text.match(/^([가-힣])(했던|하던|하는|한|할)$/);
+        if (shortHaMatch) {
+            return shortHaMatch[1] + '<MOD_HA>';
+        }
+
+        // 3. ~시키다 / ~받다 관형형
+        const sikMatch = text.match(/^(.+)(시키는|시킨|시킬|시켰던)$/);
+        if (sikMatch) return sikMatch[1] + '<MOD_SIK>';
+
+        const batMatch = text.match(/^(.+)(받는|받은|받을|받던)$/);
+        if (batMatch) return batMatch[1] + '<MOD_BAT>';
+
+        // 4. ~적 / ~적인, ~스러운 / ~스런, ~로운 / ~론
+        const jeokMatch = text.match(/^(.+)(적인|적)$/);
+        if (jeokMatch && jeokMatch[1].length >= 1) return jeokMatch[1] + '<MOD_JEOK>';
+
+        const seuMatch = text.match(/^(.+)(스러운|스런)$/);
+        if (seuMatch) return seuMatch[1] + '<MOD_SEU>';
+
+        const roMatch = text.match(/^(.+)(로운|론)$/);
+        if (roMatch && roMatch[1].length >= 1) return roMatch[1] + '<MOD_RO>';
+
+        // 5. 일반 동사/형용사 관형형 (~는 / ~은 / ~던 / 받침 ㄴ): 예) 그친 ↔ 그치는, 열린 ↔ 열리는, 남은 ↔ 남는
+        const vEndMatch = text.match(/^(.+[가-힣])(는|은|던)$/);
+        if (vEndMatch && vEndMatch[1].length >= 2) {
+            return vEndMatch[1] + '<MOD_V>';
+        }
+
+        const lastCode = text.charCodeAt(text.length - 1);
+        if (lastCode >= 0xAC00 && lastCode <= 0xD7A3 && text.length >= 2) {
+            const offset = lastCode - 0xAC00;
+            const jong = offset % 28;
+            // 받침 'ㄴ' (jong === 4) 제거 시 어간이 2글자 이상인 경우 (예: 그친 -> 그치<MOD_V>, 열린 -> 열리<MOD_V>)
+            if (jong === 4) {
+                const baseLast = String.fromCharCode(lastCode - 4);
+                return text.slice(0, -1) + baseLast + '<MOD_V>';
+            }
+        }
+
+        return text;
+    }
+
     function isFlexibleMatch(userInput, meanings) {
         const userParts = userInput.split(/[,/]+/).map(s => s.trim().replace(/[\s~…]+/g, '')).filter(Boolean);
         if (userParts.length === 0) return false;
 
         return userParts.some(cleanInput => {
+            const normInput = normalizeKoreanModifier(cleanInput);
             return meanings.some(meaning => {
                 const cleanMeaning = String(meaning).replace(/[\s~…]+/g, '');
                 if (cleanMeaning === cleanInput) return true;
+
+                // 한국어 관형형 어미 변형 일치 (예: 시도하는 ↔ 시도한, 미수에그치는 ↔ 미수에그친)
+                const normMeaning = normalizeKoreanModifier(cleanMeaning);
+                if (normInput === normMeaning && (normInput !== cleanInput || normMeaning !== cleanMeaning)) {
+                    return true;
+                }
 
                 let isSynonymMatch = false;
                 synonymGroups.forEach(group => {
@@ -1851,7 +1912,9 @@
                     if (matchInput && matchMeaning) {
                         const tailInput = cleanInput.replace(matchInput, '');
                         const tailMeaning = cleanMeaning.replace(matchMeaning, '');
-                        if (tailInput === tailMeaning) isSynonymMatch = true;
+                        if (tailInput === tailMeaning || normalizeKoreanModifier(cleanInput).replace(matchInput, '') === normalizeKoreanModifier(cleanMeaning).replace(matchMeaning, '')) {
+                            isSynonymMatch = true;
+                        }
                     }
                 });
                 if (isSynonymMatch) return true;
