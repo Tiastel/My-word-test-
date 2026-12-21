@@ -2,83 +2,1085 @@
 <html lang="ko">
 <head>
     <meta charset="UTF-8">
-    <title>Daily word test</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Daily Word Test — 무료 영단어 시험 &amp; 오답노트</title>
+    <meta name="description" content="가입 없이 무료로 14,787개 수능·편입·토익 영단어를 시험 보고 자동 채점, 오답노트, 날짜별 학습 기록, JSON 백업까지 한 번에 관리하는 웹 영단어장입니다.">
+    <meta name="theme-color" content="#5b6ee1">
+
+    <!-- Open Graph / SNS 미리보기 -->
+    <meta property="og:type" content="website">
+    <meta property="og:locale" content="ko_KR">
+    <meta property="og:site_name" content="Daily Word Test">
+    <meta property="og:title" content="Daily Word Test — 무료 영단어 시험 &amp; 오답노트">
+    <meta property="og:description" content="가입 없이 무료로 14,787개 영단어 시험 → 자동 채점 → 오답노트 → 날짜별 학습 기록 → 범위 재시험까지 한 번에.">
+    <meta property="og:url" content="https://tiastel.github.io/My-word-test-/">
+
+    <!-- Twitter Card -->
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="Daily Word Test — 무료 영단어 시험 &amp; 오답노트">
+    <meta name="twitter:description" content="가입 없이 무료로 14,787개 영단어 시험, 자동 채점, 오답노트, 날짜별 학습 기록을 한 번에.">
+
+    <!-- Inline SVG Favicon -->
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%236c63ff'/%3E%3Cstop offset='100%25' stop-color='%2348a9fe'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-family='Arial,sans-serif' font-weight='900' font-size='34' fill='white'%3EW%3C/text%3E%3C/svg%3E">
+
     <style>
-        body { 
-            font-family: 'Malgun Gothic', sans-serif; 
-            background: linear-gradient(135deg, #e0c3fc 0%, #8ec5fc 100%);
-            padding: 15px; display: flex; justify-content: center; margin: 0; height: 100vh; box-sizing: border-box; 
+        :root {
+            --bg-gradient: linear-gradient(135deg, #e0c3fc 0%, #8ec5fc 100%);
+            --surface: rgba(255, 255, 255, 0.94);
+            --surface-solid: #ffffff;
+            --surface-muted: #f8f9fc;
+            --border: #e2e8f0;
+            --border-strong: #cbd5e1;
+            --text-main: #1e293b;
+            --text-sub: #475569;
+            --text-muted: #64748b;
+            --primary: #2563eb;
+            --primary-hover: #1d4ed8;
+            --success: #16a34a;
+            --success-hover: #15803d;
+            --danger: #dc2626;
+            --danger-hover: #b91c1c;
+            --warning: #d97706;
+            --warning-hover: #b45309;
+            --purple: #7c3aed;
+            --purple-hover: #6d28d9;
+            --teal: #0d9488;
+            --teal-hover: #0f766e;
+            --dark: #1e293b;
+            --dark-hover: #0f172a;
+            --radius-lg: 16px;
+            --radius-md: 10px;
+            --radius-sm: 6px;
+            --shadow-card: 0 12px 32px rgba(15, 23, 42, 0.12);
         }
-        .container { 
-            background: rgba(255, 255, 255, 0.9); backdrop-filter: blur(10px);
-            border: 1px solid rgba(255, 255, 255, 0.3); padding: 25px; border-radius: 15px; 
-            box-shadow: 0 10px 30px rgba(0,0,0,0.1); width: 100%; max-width: 1200px; max-height: 95vh; display: flex; flex-direction: column; 
+
+        * {
+            box-sizing: border-box;
         }
-        .nav-bar { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #555; padding-bottom: 12px; margin-bottom: 20px; flex-shrink: 0; }
-        h1 { margin: 0; font-size: 24px; color: #2c3e50; font-weight: 900; }
-        .nav-menus { display: flex; gap: 8px; }
-        .nav-btn { background-color: #2c3e50; color: white; border: none; padding: 10px 15px; border-radius: 6px; cursor: pointer; font-weight: bold; font-size: 14px; transition: 0.2s; }
-        .nav-btn:hover { background-color: #1a252f; transform: translateY(-2px); }
-        .nav-btn-secondary { background-color: #6c757d; }
-        .nav-btn-secondary:hover { background-color: #5a6268; }
 
-        #score-board { text-align: center; font-size: 18px; font-weight: bold; margin-bottom: 15px; color: #2980b9; flex-shrink: 0; }
-        
-        #test-view, #book-view, #note-view, #manage-view { display: flex; flex-direction: column; flex-grow: 1; min-height: 0; }
-        
-        .table-container { flex-grow: 1; overflow-y: auto; border: 1px solid #ddd; border-radius: 8px; margin-bottom: 15px; background: white; }
-        table { width: 100%; border-collapse: collapse; }
-        th, td { border-bottom: 1px solid #eee; border-right: 1px solid #eee; padding: 10px 15px; text-align: center; vertical-align: middle; }
-        th { background-color: #f1f3f5; position: sticky; top: 0; z-index: 1; font-size: 15px; color: #333; border-bottom: 2px solid #ddd; }
-        td { font-size: 15px; }
-        
-        input[type="text"] { width: 92%; padding: 8px; border: 1px solid #ccc; border-radius: 5px; text-align: center; font-size: 15px; background: #fafafa; pointer-events: auto; }
-        input[type="text"]:focus { background: #fff; border-color: #8ec5fc; outline: none; box-shadow: 0 0 5px rgba(142, 197, 252, 0.5); }
-        
-        .result-text { font-size: 14px; margin-top: 5px; display: block; font-weight: bold; word-break: keep-all; }
-        .correct { color: #27ae60; }
-        .incorrect { color: #e74c3c; } 
-        
-        .concealed { background-color: #2c3e50 !important; color: #2c3e50 !important; border-radius: 6px; cursor: pointer; user-select: none; transition: all 0.3s ease; }
-        .concealed:hover { background-color: #ecf0f1 !important; color: #007bff !important; }
+        html, body {
+            margin: 0;
+            padding: 0;
+            height: 100%;
+            font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif;
+            color: var(--text-main);
+        }
 
-        .btn-group { display: flex; justify-content: center; gap: 10px; margin-top: 10px; flex-shrink: 0; flex-wrap: wrap; }
-        button { padding: 12px 25px; font-size: 15px; border: none; border-radius: 6px; cursor: pointer; color: white; font-weight: bold; transition: 0.2s; }
-        .btn-submit { background-color: #27ae60; }
-        .btn-submit:hover { background-color: #219a52; transform: translateY(-2px); }
-        .btn-reset { background-color: #e74c3c; }
-        .btn-reset:hover { background-color: #c0392b; }
-        .btn-warning { background-color: #f39c12; }
-        .btn-warning:hover { background-color: #d68910; }
-        .btn-retest { background-color: #3498db; }
-        .btn-retest:hover { background-color: #2980b9; }
-        .btn-dark { background-color: #34495e; }
-        .btn-dark:hover { background-color: #2c3e50; }
-        .btn-purple { background-color: #8e44ad; }
-        .btn-purple:hover { background-color: #732d91; }
-        .hidden { display: none !important; }
+        body {
+            background: var(--bg-gradient);
+            background-attachment: fixed;
+            padding: 16px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            min-height: 100dvh;
+            overflow: hidden;
+        }
 
-        .input-group { display: flex; gap: 10px; margin-bottom: 15px; flex-shrink: 0; }
-        .input-group input { flex-grow: 1; border: 1px solid #ccc; padding: 12px; border-radius: 5px; font-size: 15px;}
-        .btn-delete { background-color: #e74c3c; color: white; border: none; padding: 6px 10px; border-radius: 4px; font-size: 13px; cursor: pointer; transition: 0.2s;}
-        .btn-delete:hover { background-color: #c0392b; }
-        .btn-edit { background-color: #f39c12; color: white; border: none; padding: 6px 10px; border-radius: 4px; font-size: 13px; cursor: pointer; transition: 0.2s; margin-right: 5px; }
-        .btn-edit:hover { background-color: #d68910; }
-        .btn-add-book { background-color: #2980b9; color: white; border: none; padding: 8px 12px; border-radius: 4px; font-size: 13px; cursor: pointer; transition: 0.2s; font-weight: bold; }
-        .btn-add-book:hover { background-color: #1f618d; }
+        .container {
+            background: var(--surface);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.6);
+            padding: 22px 24px;
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-card);
+            width: 100%;
+            max-width: 1200px;
+            height: calc(100dvh - 32px);
+            max-height: calc(100vh - 32px);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
 
-        .editable-word { cursor: context-menu; position: relative; }
-        .editable-word:hover::after {
-            content: '✏️우클릭 수정';
-            position: absolute;
-            right: -10px;
-            top: -10px;
-            font-size: 11px;
-            background: #333;
-            color: #fff;
-            padding: 3px 6px;
-            border-radius: 4px;
+        /* Header & Navigation */
+        .nav-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            border-bottom: 2px solid var(--border-strong);
+            padding-bottom: 12px;
+            margin-bottom: 16px;
+            flex-shrink: 0;
+            flex-wrap: wrap;
+        }
+
+        .brand-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            min-width: 0;
+        }
+
+        h1 {
+            margin: 0;
+            font-size: 22px;
+            color: var(--text-main);
+            font-weight: 800;
+            letter-spacing: -0.02em;
             white-space: nowrap;
+        }
+
+        .nav-menus {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .nav-btn {
+            background-color: #f1f5f9;
+            color: var(--text-main);
+            border: 1px solid var(--border);
+            padding: 8px 13px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 700;
+            font-size: 13.5px;
+            transition: background-color 0.18s, color 0.18s, transform 0.15s, box-shadow 0.18s;
+            white-space: nowrap;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .nav-btn:hover {
+            background-color: #e2e8f0;
+            transform: translateY(-1px);
+        }
+
+        .nav-btn.active {
+            background-color: var(--dark);
+            color: #ffffff;
+            border-color: var(--dark);
+            box-shadow: 0 3px 10px rgba(30, 41, 59, 0.22);
+        }
+
+        .nav-btn.active[data-view="book"] { background-color: var(--primary); border-color: var(--primary); }
+        .nav-btn.active[data-view="note"] { background-color: var(--danger); border-color: var(--danger); }
+        .nav-btn.active[data-view="manage"] { background-color: var(--purple); border-color: var(--purple); }
+        .nav-btn.active[data-view="history"] { background-color: var(--teal); border-color: var(--teal); }
+
+        .nav-btn-util {
+            background-color: #fff;
+            color: var(--text-sub);
+            border: 1px solid var(--border-strong);
+        }
+
+        .nav-btn-util:hover {
+            background-color: var(--surface-muted);
+            color: var(--text-main);
+        }
+
+        .nav-btn-util.is-active {
+            background-color: var(--dark);
+            color: #fff;
+            border-color: var(--dark);
+        }
+
+        .count-badge {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 20px;
+            height: 20px;
+            padding: 0 6px;
+            border-radius: 999px;
+            font-size: 11px;
+            font-weight: 800;
+            background: rgba(15, 23, 42, 0.08);
+            color: inherit;
+        }
+
+        .nav-btn.active .count-badge {
+            background: rgba(255, 255, 255, 0.24);
+            color: #fff;
+        }
+
+        /* Views — ALL 5 views including #history-view */
+        .view-section {
+            display: flex;
+            flex-direction: column;
+            flex-grow: 1;
+            min-height: 0;
+            overflow: hidden;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        /* Info Banner & Controls */
+        .view-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 12px;
+            flex-shrink: 0;
+            flex-wrap: wrap;
+        }
+
+        .view-desc {
+            font-size: 14px;
+            color: var(--text-sub);
+            font-weight: 600;
+            margin: 0;
+        }
+
+        .view-desc strong {
+            color: var(--text-main);
+        }
+
+        #score-board {
+            text-align: center;
+            font-size: 16px;
+            font-weight: 800;
+            color: var(--primary);
+            min-height: 0;
+            margin-bottom: 8px;
+            flex-shrink: 0;
+        }
+
+        #score-board:empty {
+            display: none;
+        }
+
+        .score-pill {
+            display: inline-block;
+            background: #eff6ff;
+            border: 1px solid #bfdbfe;
+            color: #1d4ed8;
+            padding: 6px 16px;
+            border-radius: 999px;
+        }
+
+        .test-toolbar {
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 10px;
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--text-sub);
+            flex-shrink: 0;
+            flex-wrap: wrap;
+        }
+
+        .test-toolbar select,
+        .test-toolbar input[type="number"] {
+            padding: 6px 10px;
+            border-radius: 6px;
+            border: 1px solid var(--border-strong);
+            font-family: inherit;
+            font-size: 14px;
+            background: #fff;
+            color: var(--text-main);
+        }
+
+        /* Table Container */
+        .table-container {
+            flex-grow: 1;
+            min-height: 0;
+            overflow-y: auto;
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            margin-bottom: 12px;
+            background: var(--surface-solid);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            border-bottom: 1px solid #f1f5f9;
+            border-right: 1px solid #f1f5f9;
+            padding: 10px 12px;
+            text-align: center;
+            vertical-align: middle;
+        }
+
+        th:last-child, td:last-child {
+            border-right: none;
+        }
+
+        th {
+            background-color: #f8fafc;
+            position: sticky;
+            top: 0;
+            z-index: 2;
+            font-size: 13.5px;
+            font-weight: 800;
+            color: var(--text-sub);
+            border-bottom: 2px solid var(--border);
+            white-space: nowrap;
+        }
+
+        td {
+            font-size: 15px;
+        }
+
+        tbody tr:hover {
+            background-color: #f8fafc;
+        }
+
+        .col-no {
+            width: 56px;
+            color: var(--text-muted);
+            font-size: 13.5px;
+            font-weight: 600;
+        }
+
+        .col-check {
+            width: 44px;
+        }
+
+        .word-cell {
+            font-weight: 800;
+            font-size: 15.5px;
+            color: var(--text-main);
+            word-break: normal;
+            overflow-wrap: break-word;
+        }
+
+        .word-cell-inner {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+
+        .inline-edit-trigger {
+            background: transparent;
+            border: none;
+            color: #94a3b8;
+            padding: 2px 5px;
+            font-size: 13px;
+            border-radius: 4px;
+            cursor: pointer;
+            line-height: 1;
+            transition: color 0.15s, background-color 0.15s;
+        }
+
+        .inline-edit-trigger:hover {
+            color: var(--primary);
+            background: #eff6ff;
+        }
+
+        .meaning-cell {
+            text-align: left;
+            padding: 8px 12px;
+        }
+
+        .meaning-box {
+            display: block;
+            padding: 7px 10px;
+            width: 100%;
+            color: var(--primary);
+            font-weight: 700;
+            border-radius: 6px;
+            word-break: keep-all;
+            overflow-wrap: break-word;
+            transition: background-color 0.2s, color 0.2s;
+        }
+
+        /* Touch-friendly & Desktop-friendly Conceal */
+        .meaning-box.concealed {
+            background-color: #1e293b;
+            color: transparent;
+            cursor: pointer;
+            user-select: none;
+            position: relative;
+        }
+
+        .meaning-box.concealed::after {
+            content: '탭하여 뜻 확인';
+            position: absolute;
+            inset: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #94a3b8;
+            font-size: 12.5px;
+            font-weight: 600;
+            pointer-events: none;
+        }
+
+        .meaning-box.concealed.revealed {
+            background-color: #eff6ff;
+            color: var(--primary);
+        }
+
+        .meaning-box.concealed.revealed::after {
+            display: none;
+        }
+
+        @media (hover: hover) and (pointer: fine) {
+            .meaning-box.concealed:hover {
+                background-color: #eff6ff;
+                color: var(--primary);
+            }
+            .meaning-box.concealed:hover::after {
+                display: none;
+            }
+        }
+
+        /* Inputs */
+        input[type="text"],
+        input[type="search"],
+        input[type="number"] {
+            font-family: inherit;
+        }
+
+        .answer-input {
+            width: 100%;
+            max-width: 520px;
+            padding: 9px 12px;
+            border: 1.5px solid var(--border-strong);
+            border-radius: 7px;
+            text-align: center;
+            font-size: 15px;
+            background: #fafafa;
+            color: var(--text-main);
+            transition: border-color 0.15s, box-shadow 0.15s, background-color 0.15s;
+        }
+
+        .answer-input:focus {
+            background: #fff;
+            border-color: var(--primary);
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+        }
+
+        .answer-input.is-correct {
+            border-color: var(--success);
+            background-color: #f0fdf4;
+        }
+
+        .answer-input.is-incorrect {
+            border-color: var(--danger);
+            background-color: #fef2f2;
+        }
+
+        .result-text {
+            font-size: 13.5px;
+            margin-top: 5px;
+            display: block;
+            font-weight: 700;
+            word-break: keep-all;
+        }
+
+        .result-text:empty {
+            display: none;
+        }
+
+        .correct { color: var(--success); }
+        .incorrect { color: var(--danger); }
+
+        /* Form Input Groups */
+        .input-group {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 12px;
+            flex-shrink: 0;
+            align-items: stretch;
+        }
+
+        .input-group input {
+            flex: 1 1 0;
+            min-width: 0;
+            border: 1px solid var(--border-strong);
+            padding: 10px 12px;
+            border-radius: 8px;
+            font-size: 14.5px;
+            background: #fff;
+        }
+
+        .input-group input:focus {
+            border-color: var(--primary);
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+        }
+
+        .input-group button {
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+
+        .manage-panel {
+            background: var(--surface-muted);
+            padding: 12px;
+            border-radius: var(--radius-md);
+            border: 1px solid var(--border);
+            margin-bottom: 12px;
+            flex-shrink: 0;
+        }
+
+        /* Buttons */
+        .btn-group {
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+            margin-top: 4px;
+            flex-shrink: 0;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 10px 18px;
+            font-size: 14px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            color: #fff;
+            font-weight: 700;
+            transition: background-color 0.16s, transform 0.15s;
+            white-space: nowrap;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+            font-family: inherit;
+        }
+
+        .btn:hover { transform: translateY(-1px); }
+        .btn:active { transform: translateY(0); }
+
+        .btn-sm {
+            padding: 6px 10px;
+            font-size: 12.5px;
+            border-radius: 6px;
+        }
+
+        .btn-submit { background-color: var(--success); }
+        .btn-submit:hover { background-color: var(--success-hover); }
+        .btn-reset { background-color: var(--danger); }
+        .btn-reset:hover { background-color: var(--danger-hover); }
+        .btn-warning { background-color: var(--warning); }
+        .btn-warning:hover { background-color: var(--warning-hover); }
+        .btn-retest { background-color: var(--primary); }
+        .btn-retest:hover { background-color: var(--primary-hover); }
+        .btn-dark { background-color: var(--dark); }
+        .btn-dark:hover { background-color: var(--dark-hover); }
+        .btn-purple { background-color: var(--purple); }
+        .btn-purple:hover { background-color: var(--purple-hover); }
+        .btn-teal { background-color: var(--teal); }
+        .btn-teal:hover { background-color: var(--teal-hover); }
+        .btn-outline {
+            background-color: #fff;
+            color: var(--text-main);
+            border: 1px solid var(--border-strong);
+        }
+        .btn-outline:hover {
+            background-color: var(--surface-muted);
+        }
+
+        .action-cell {
+            white-space: nowrap;
+        }
+
+        .action-cell .btn-sm + .btn-sm {
+            margin-left: 4px;
+        }
+
+        /* History Split Layout (FIXED overflow bug!) */
+        .history-layout {
+            display: flex;
+            gap: 14px;
+            flex-grow: 1;
+            min-height: 0;
+            overflow: hidden;
+        }
+
+        .history-dates-pane {
+            flex: 0 0 210px;
+            display: flex;
+            flex-direction: column;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            background: var(--surface-solid);
+            min-height: 0;
+            overflow: hidden;
+        }
+
+        .history-dates-header {
+            background: #f8fafc;
+            padding: 10px 12px;
+            font-weight: 800;
+            font-size: 13.5px;
+            color: var(--text-sub);
+            text-align: center;
+            border-bottom: 2px solid var(--border);
+            flex-shrink: 0;
+        }
+
+        #history-dates-list {
+            padding: 8px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            overflow-y: auto;
+            flex-grow: 1;
+            min-height: 0;
+        }
+
+        .history-date-btn {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            width: 100%;
+            padding: 9px 12px;
+            border: 1px solid transparent;
+            border-radius: 7px;
+            background: #f1f5f9;
+            color: var(--text-main);
+            font-size: 13.5px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.15s, color 0.15s;
+            font-family: inherit;
+            white-space: nowrap;
+        }
+
+        .history-date-btn:hover {
+            background: #e2e8f0;
+        }
+
+        .history-date-btn.active {
+            background: var(--teal);
+            color: #fff;
+            font-weight: 700;
+        }
+
+        .history-date-count {
+            font-size: 11.5px;
+            padding: 2px 7px;
+            border-radius: 999px;
+            background: rgba(15, 23, 42, 0.08);
+        }
+
+        .history-date-btn.active .history-date-count {
+            background: rgba(255, 255, 255, 0.25);
+        }
+
+        .history-words-pane {
+            flex: 1 1 0;
+            min-width: 0;
+            min-height: 0;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        /* Pagination for Manage View */
+        .pagination-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            padding: 6px 2px 0;
+            flex-shrink: 0;
+            flex-wrap: wrap;
+            font-size: 13px;
+            color: var(--text-sub);
+        }
+
+        .pagination-controls {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .pagination-controls button:disabled {
+            opacity: 0.45;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* Empty state */
+        .empty-cell {
+            padding: 40px 16px !important;
+            color: var(--text-muted);
+            font-size: 14.5px;
+            text-align: center;
+        }
+
+        /* Toast Notifications */
+        #toast-container {
+            position: fixed;
+            bottom: 24px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 2000;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            align-items: center;
+            pointer-events: none;
+            width: min(92vw, 440px);
+        }
+
+        .toast {
+            pointer-events: auto;
+            background: #1e293b;
+            color: #fff;
+            padding: 11px 18px;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 600;
+            box-shadow: 0 10px 25px rgba(15, 23, 42, 0.25);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            opacity: 0;
+            transform: translateY(12px);
+            transition: opacity 0.2s ease, transform 0.2s ease;
+            word-break: keep-all;
+            text-align: center;
+        }
+
+        .toast.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .toast.success { background: #15803d; }
+        .toast.warning { background: #b45309; }
+        .toast.error { background: #b91c1c; }
+
+        /* Custom Modal */
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.52);
+            backdrop-filter: blur(4px);
+            -webkit-backdrop-filter: blur(4px);
+            z-index: 1500;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.18s ease;
+        }
+
+        .modal-backdrop.open {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .modal-dialog {
+            background: #fff;
+            border-radius: 14px;
+            width: 100%;
+            max-width: 460px;
+            max-height: 90dvh;
+            overflow-y: auto;
+            box-shadow: 0 20px 50px rgba(15, 23, 42, 0.28);
+            transform: translateY(10px) scale(0.98);
+            transition: transform 0.18s ease;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .modal-backdrop.open .modal-dialog {
+            transform: translateY(0) scale(1);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 16px 20px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .modal-title {
+            margin: 0;
+            font-size: 17px;
+            font-weight: 800;
+            color: var(--text-main);
+        }
+
+        .modal-close {
+            background: transparent;
+            border: none;
+            font-size: 20px;
+            color: var(--text-muted);
+            cursor: pointer;
+            padding: 4px 8px;
+            border-radius: 6px;
+            line-height: 1;
+        }
+
+        .modal-close:hover {
+            background: #f1f5f9;
+            color: var(--text-main);
+        }
+
+        .modal-body {
+            padding: 18px 20px;
+            font-size: 14.5px;
+            color: var(--text-sub);
+            line-height: 1.55;
+        }
+
+        .modal-footer {
+            display: flex;
+            justify-content: flex-end;
+            gap: 8px;
+            padding: 14px 20px;
+            border-top: 1px solid var(--border);
+            background: #f8fafc;
+            border-radius: 0 0 14px 14px;
+        }
+
+        .form-field {
+            margin-bottom: 14px;
+        }
+
+        .form-field:last-child {
+            margin-bottom: 0;
+        }
+
+        .form-field label {
+            display: block;
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--text-main);
+            margin-bottom: 6px;
+        }
+
+        .form-field input[type="text"],
+        .form-field input[type="number"],
+        .form-field select {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid var(--border-strong);
+            border-radius: 8px;
+            font-size: 14.5px;
+            color: var(--text-main);
+        }
+
+        .form-field input:focus,
+        .form-field select:focus {
+            border-color: var(--primary);
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+        }
+
+        .range-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .range-row input {
+            text-align: center;
+        }
+
+        .backup-stats {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 8px;
+            margin-bottom: 16px;
+        }
+
+        .backup-stat-card {
+            background: var(--surface-muted);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 10px 12px;
+        }
+
+        .backup-stat-label {
+            font-size: 12px;
+            color: var(--text-muted);
+            font-weight: 600;
+        }
+
+        .backup-stat-value {
+            font-size: 18px;
+            font-weight: 800;
+            color: var(--text-main);
+            margin-top: 2px;
+        }
+
+        .backup-section {
+            border-top: 1px solid var(--border);
+            padding-top: 14px;
+            margin-top: 14px;
+        }
+
+        .backup-section h4 {
+            margin: 0 0 8px;
+            font-size: 14px;
+            color: var(--text-main);
+        }
+
+        .backup-section p {
+            margin: 0 0 10px;
+            font-size: 13px;
+            color: var(--text-muted);
+        }
+
+        .radio-row {
+            display: flex;
+            gap: 14px;
+            margin-bottom: 10px;
+            flex-wrap: wrap;
+        }
+
+        .radio-row label {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 13.5px;
+            font-weight: 600;
+            color: var(--text-main);
+            cursor: pointer;
+        }
+
+        /* Mobile Responsive */
+        @media (max-width: 768px) {
+            body {
+                padding: 8px;
+            }
+
+            .container {
+                padding: 14px 12px;
+                border-radius: 12px;
+                height: calc(100dvh - 16px);
+                max-height: calc(100vh - 16px);
+            }
+
+            .nav-bar {
+                flex-direction: column;
+                align-items: stretch;
+                gap: 10px;
+                padding-bottom: 10px;
+                margin-bottom: 12px;
+                width: 100%;
+                max-width: 100%;
+                min-width: 0;
+            }
+
+            .brand-row {
+                justify-content: space-between;
+                width: 100%;
+                max-width: 100%;
+                min-width: 0;
+            }
+
+            h1 {
+                font-size: 18px;
+                overflow: hidden;
+                text-overflow: ellipsis;
+            }
+
+            .nav-menus {
+                width: 100%;
+                max-width: 100%;
+                min-width: 0;
+                flex-wrap: nowrap;
+                overflow-x: auto;
+                -webkit-overflow-scrolling: touch;
+                padding-bottom: 4px;
+                scrollbar-width: none;
+            }
+
+            .nav-menus::-webkit-scrollbar {
+                display: none;
+            }
+
+            .nav-btn {
+                padding: 8px 11px;
+                font-size: 13px;
+                flex-shrink: 0;
+            }
+
+            .input-group {
+                flex-direction: column;
+            }
+
+            .input-group button {
+                width: 100%;
+                padding: 11px;
+            }
+
+            th, td {
+                padding: 8px 6px;
+                font-size: 13.5px;
+            }
+
+            .col-no {
+                width: 36px;
+                font-size: 12px;
+            }
+
+            .word-cell {
+                font-size: 13.5px;
+                min-width: 96px;
+            }
+
+            .answer-input {
+                font-size: 14px;
+                padding: 8px 8px;
+            }
+
+            .btn {
+                padding: 9px 13px;
+                font-size: 13px;
+            }
+
+            .btn-group {
+                gap: 6px;
+            }
+
+            /* History view stacks cleanly on mobile with horizontal date strip */
+            .history-layout {
+                flex-direction: column;
+                gap: 10px;
+            }
+
+            .history-dates-pane {
+                flex: 0 0 auto;
+                max-height: none;
+            }
+
+            .history-dates-header {
+                display: none;
+            }
+
+            #history-dates-list {
+                flex-direction: row;
+                overflow-x: auto;
+                overflow-y: hidden;
+                padding: 8px;
+                gap: 6px;
+                -webkit-overflow-scrolling: touch;
+            }
+
+            .history-date-btn {
+                width: auto;
+                flex-shrink: 0;
+                padding: 7px 10px;
+                font-size: 12.5px;
+                gap: 6px;
+            }
+
+            .pagination-bar {
+                justify-content: center;
+            }
         }
     </style>
 
@@ -88,143 +1090,211 @@
 
 <div class="container">
     <div class="nav-bar">
-        <h1 id="main-title">Daily word test 📝</h1>
+        <div class="brand-row">
+            <h1 id="main-title">Daily word test 📝</h1>
+            <button class="nav-btn nav-btn-util" onclick="openBackupModal()" title="JSON 백업 및 복원">💾 백업/복원</button>
+        </div>
         <div class="nav-menus">
-            <button id="toggle-meaning-btn" class="nav-btn nav-btn-secondary hidden" onclick="toggleMeanings()">뜻 가리기 ⬛</button>
-            <button class="nav-btn" onclick="switchView('test')">📝 시험 보기</button>
-            <button class="nav-btn" style="background-color: #2980b9;" onclick="switchView('book')">📖 내 단어장</button>
-            <button class="nav-btn" onclick="switchView('note')">📒 오답 노트</button>
-            <button class="nav-btn" style="background-color: #8e44ad;" onclick="switchView('manage')">⚙️ 단어 풀 관리</button>
-            <button class="nav-btn" style="background-color: #16a085;" onclick="switchView('history')">📅 학습 기록</button>
+            <button id="toggle-meaning-btn" class="nav-btn nav-btn-util hidden" onclick="toggleMeanings()">뜻 가리기 ⬛</button>
+            <button class="nav-btn active" data-view="test" onclick="switchView('test')">📝 시험 보기</button>
+            <button class="nav-btn" data-view="book" onclick="switchView('book')">📖 내 단어장 <span id="nav-book-badge" class="count-badge">0</span></button>
+            <button class="nav-btn" data-view="note" onclick="switchView('note')">📒 오답 노트 <span id="nav-note-badge" class="count-badge">0</span></button>
+            <button class="nav-btn" data-view="manage" onclick="switchView('manage')">⚙️ 단어 풀</button>
+            <button class="nav-btn" data-view="history" onclick="switchView('history')">📅 학습 기록</button>
         </div>
     </div>
 
-    <div id="test-view">
+    <!-- 1. 시험 보기 -->
+    <div id="test-view" class="view-section">
         <div id="score-board"></div>
-        
-        <div style="display: flex; justify-content: flex-end; align-items: center; margin-bottom: 10px; font-size: 14px; font-weight: bold; color: #333;">
-            <label for="question-count-select" style="margin-right: 8px;">시험 문항 수:</label>
-            <select id="question-count-select" onchange="handleQuestionCountChange()" style="padding: 5px; border-radius: 4px; border: 1px solid #ccc; font-family: inherit; font-size: 14px;">
+
+        <div class="test-toolbar">
+            <label for="question-count-select">시험 문항 수:</label>
+            <select id="question-count-select" onchange="handleQuestionCountChange()">
                 <option value="30">30단어</option>
                 <option value="50">50단어</option>
                 <option value="custom">직접 입력</option>
             </select>
-            <input type="number" id="custom-question-count" class="hidden" style="width: 70px; padding: 5px; margin-left: 5px; border-radius: 4px; border: 1px solid #ccc; font-size: 14px;" min="1" placeholder="개수 입력">
+            <input type="number" id="custom-question-count" class="hidden" style="width: 80px;" min="1" placeholder="개수">
         </div>
 
         <div class="table-container">
             <table>
                 <thead>
-                    <tr><th style="width: 8%;">NO</th><th style="width: 25%;">단어 (Word)</th><th style="width: 67%;">뜻 (Meaning)</th></tr>
+                    <tr>
+                        <th class="col-no">NO</th>
+                        <th style="width: 30%;">단어 (Word)</th>
+                        <th>뜻 (Meaning)</th>
+                    </tr>
                 </thead>
                 <tbody id="test-body"></tbody>
             </table>
         </div>
+
         <div class="btn-group">
-            <button class="btn-submit" id="btn-grade" onclick="gradeTest()">채점하기</button>
-            <button class="btn-retest" onclick="retestCurrent()">현재 단어로 재시험</button>
-            <button class="btn-reset" onclick="startNewTest()">새로운 문제 풀기</button>
+            <button class="btn btn-submit" id="btn-grade" onclick="gradeTest()">채점하기</button>
+            <button class="btn btn-retest" onclick="retestCurrent()">현재 단어로 재시험</button>
+            <button class="btn btn-reset" onclick="startNewTest()">새로운 문제 풀기</button>
         </div>
     </div>
 
-    <div id="book-view" class="hidden">
-        <div style="text-align: center; margin-bottom: 15px; color: #333;">
-            <strong style="font-size: 15px;">나만의 단어 보관소입니다. 가려진 뜻에 마우스를 올리면 정답이 보입니다. (총 <span id="book-count" style="color: #2980b9; font-weight: bold;">0</span>개)</strong>
+    <!-- 2. 내 단어장 -->
+    <div id="book-view" class="view-section hidden">
+        <div class="view-header">
+            <p class="view-desc">나만의 단어 보관함입니다. 뜻 가리기 상태에서 뜻을 탭(클릭)하면 정답이 보입니다. (총 <strong id="book-count" style="color: var(--primary);">0</strong>개)</p>
         </div>
         <div class="input-group">
-            <input type="text" id="book-new-word" placeholder="단어장에 직접 추가할 영단어">
-            <input type="text" id="book-new-meanings" placeholder="뜻 (쉼표로 구분)">
-            <button class="btn-submit" style="padding: 10px 25px; background-color: #2980b9;" onclick="addWordToBookDirect()">단어장 등록</button>
+            <input type="text" id="book-new-word" placeholder="단어장에 추가할 영단어" onkeydown="if(event.key==='Enter') document.getElementById('book-new-meanings').focus()">
+            <input type="text" id="book-new-meanings" placeholder="뜻 (쉼표로 구분)" onkeydown="if(event.key==='Enter') addWordToBookDirect()">
+            <button class="btn btn-retest" onclick="addWordToBookDirect()">단어장 등록</button>
         </div>
-        <div class="table-container" style="flex-grow: 1;">
+        <div class="table-container">
             <table>
                 <thead>
-                    <tr><th style="width: 8%;">NO</th><th style="width: 25%;">단어</th><th style="width: 52%;">뜻</th><th style="width: 15%;">관리</th></tr>
+                    <tr>
+                        <th class="col-no">NO</th>
+                        <th style="width: 26%;">단어</th>
+                        <th>뜻</th>
+                        <th style="width: 118px;">관리</th>
+                    </tr>
                 </thead>
                 <tbody id="book-body"></tbody>
             </table>
         </div>
+        <div class="btn-group">
+            <button class="btn btn-submit" onclick="startBookTest()">내 단어장 시험 보기</button>
+            <button class="btn btn-outline" onclick="openBackupModal()">📥 단어 덱 불러오기 / 백업</button>
+        </div>
     </div>
 
-    <div id="note-view" class="hidden">
-        <div style="text-align: center; margin-bottom: 15px; color: #555;"><strong style="font-size: 15px;">틀린 단어장입니다. 가려진 뜻에 마우스를 올리면 정답이 보입니다.</strong></div>
+    <!-- 3. 오답 노트 -->
+    <div id="note-view" class="view-section hidden">
+        <div class="view-header">
+            <p class="view-desc">틀린 단어장입니다. 가려진 뜻을 탭(클릭)하면 정답이 보입니다. (총 <strong id="note-count" style="color: var(--danger);">0</strong>개)</p>
+        </div>
         <div class="table-container">
             <table>
                 <thead>
-                    <tr><th style="width: 8%;">NO</th><th style="width: 25%;">단어 (Word)</th><th style="width: 47%;">정답 (Meaning)</th><th style="width: 20%;">관리</th></tr>
+                    <tr>
+                        <th class="col-no">NO</th>
+                        <th style="width: 26%;">단어 (Word)</th>
+                        <th>정답 (Meaning)</th>
+                        <th style="width: 148px;">관리</th>
+                    </tr>
                 </thead>
                 <tbody id="note-body"></tbody>
             </table>
         </div>
         <div class="btn-group">
-            <button class="btn-submit" onclick="startIncorrectTest()">전체 오답 다시 풀기</button>
-            <button class="btn-purple" onclick="startRangeIncorrectTest()">범위 지정 시험</button>
-            <button class="btn-retest" onclick="shuffleIncorrectNote()">오답 섞기</button>
-            <button class="btn-dark" onclick="restoreIncorrectNoteOrder()">원래 순서로</button>
-            <button class="btn-warning" onclick="clearIncorrectNote()">오답노트 초기화</button>
+            <button class="btn btn-submit" onclick="startIncorrectTest()">전체 오답 다시 풀기</button>
+            <button class="btn btn-purple" onclick="openRangeIncorrectModal()">범위 지정 시험</button>
+            <button class="btn btn-retest" onclick="shuffleIncorrectNote()">오답 섞기</button>
+            <button class="btn btn-dark" onclick="restoreIncorrectNoteOrder()">원래 순서로</button>
+            <button class="btn btn-warning" onclick="clearIncorrectNote()">오답노트 초기화</button>
         </div>
     </div>
 
-    <div id="manage-view" class="hidden">
-        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
-            <strong style="font-size: 15px; color: #333;">전체 단어 풀 관리 공간입니다. 검색, 추가, 수정, 삭제가 가능합니다. (총 <span id="manage-count" style="color: #8e44ad; font-weight: bold;">0</span>개)</strong>
-            <button class="nav-btn" style="background-color: #e67e22; padding: 7px 12px; font-size: 13px;" onclick="resetManageToDefaultWords()">🔄 기본 단어장(words.js)으로 동기화</button>
+    <!-- 4. 단어 풀 관리 -->
+    <div id="manage-view" class="view-section hidden">
+        <div class="view-header">
+            <p class="view-desc">전체 단어 풀 관리 공간입니다. (총 <strong id="manage-count" style="color: var(--purple);">0</strong>개)</p>
+            <button class="btn btn-warning btn-sm" onclick="confirmResetManageToDefault()">🔄 기본 단어장(words.js) 동기화</button>
         </div>
-        <div style="background: #f8f9fa; padding: 15px; border-radius: 8px; border: 1px solid #ddd; margin-bottom: 15px;">
-            <div class="input-group" style="margin-bottom: 10px;">
-                <input type="text" id="manage-new-word" placeholder="추가할 영단어" style="flex: 1;">
-                <input type="text" id="manage-new-meanings" placeholder="뜻 (쉼표로 구분)" style="flex: 2;">
-                <button class="btn-submit" onclick="addManageWord()">➕ 단어 추가</button>
+        <div class="manage-panel">
+            <div class="input-group" style="margin-bottom: 8px;">
+                <input type="text" id="manage-new-word" placeholder="추가할 영단어" onkeydown="if(event.key==='Enter') document.getElementById('manage-new-meanings').focus()">
+                <input type="text" id="manage-new-meanings" placeholder="뜻 (쉼표로 구분)" style="flex: 2;" onkeydown="if(event.key==='Enter') addManageWord()">
+                <button class="btn btn-submit" onclick="addManageWord()">➕ 단어 추가</button>
             </div>
             <div class="input-group" style="margin-bottom: 0;">
-                <input type="text" id="manage-search" placeholder="🔍 원하는 단어 또는 뜻 검색..." onkeyup="searchManageWord()">
+                <input type="search" id="manage-search" placeholder="🔍 단어 또는 뜻 검색 (실시간 필터링)..." oninput="handleManageSearchInput()">
             </div>
         </div>
-        <div class="table-container" style="flex-grow: 1;">
+        <div class="table-container" style="margin-bottom: 4px;">
             <table>
                 <thead>
-                    <tr><th style="width: 8%;">NO</th><th style="width: 25%;">단어</th><th style="width: 52%;">뜻</th><th style="width: 15%;">관리</th></tr>
+                    <tr>
+                        <th class="col-no">NO</th>
+                        <th style="width: 26%;">단어</th>
+                        <th>뜻</th>
+                        <th style="width: 118px;">관리</th>
+                    </tr>
                 </thead>
                 <tbody id="manage-body"></tbody>
             </table>
         </div>
+        <div class="pagination-bar">
+            <span id="manage-page-info">0 / 0</span>
+            <div class="pagination-controls">
+                <button class="btn btn-outline btn-sm" id="manage-prev-btn" onclick="changeManagePage(-1)">◀ 이전</button>
+                <span id="manage-page-num" style="font-weight: 700; min-width: 72px; text-align: center;">1 / 1</span>
+                <button class="btn btn-outline btn-sm" id="manage-next-btn" onclick="changeManagePage(1)">다음 ▶</button>
+            </div>
+        </div>
     </div>
 
-    <div id="history-view" class="hidden">
-        <div style="text-align: center; margin-bottom: 15px; color: #333;">
-            <strong style="font-size: 15px;">날짜별 학습 기록입니다. 채점 시 단어들이 이곳에 자동으로 저장됩니다.</strong>
+    <!-- 5. 학습 기록 -->
+    <div id="history-view" class="view-section hidden">
+        <div class="view-header">
+            <p class="view-desc">날짜별 학습 기록입니다. 채점 시 단어들이 자동으로 저장됩니다.</p>
         </div>
-        <div style="display: flex; gap: 15px; flex-grow: 1; min-height: 0;">
-            <div style="flex: 1; display: flex; flex-direction: column; border: 1px solid #ddd; border-radius: 8px; background: white; overflow-y: auto;">
-                <div style="background: #f1f3f5; padding: 10px; font-weight: bold; text-align: center; border-bottom: 2px solid #ddd; position: sticky; top: 0;">학습 날짜</div>
-                <div id="history-dates-list" style="padding: 10px; display: flex; flex-direction: column; gap: 5px;"></div>
+        <div class="history-layout">
+            <div class="history-dates-pane">
+                <div class="history-dates-header">학습 날짜</div>
+                <div id="history-dates-list"></div>
             </div>
-            <div style="flex: 3; display: flex; flex-direction: column;">
-                <div class="table-container" style="margin-bottom: 0;">
+            <div class="history-words-pane">
+                <div class="table-container">
                     <table>
                         <thead>
-                            <tr><th style="width: 5%;"><input type="checkbox" id="history-select-all" onclick="toggleAllHistory(this)" style="cursor:pointer; transform: scale(1.2);"></th><th style="width: 10%;">NO</th><th style="width: 25%;">단어 (Word)</th><th style="width: 60%;">뜻 (Meaning)</th></tr>
+                            <tr>
+                                <th class="col-check"><input type="checkbox" id="history-select-all" onclick="toggleAllHistory(this)" style="cursor:pointer; transform: scale(1.15);"></th>
+                                <th class="col-no">NO</th>
+                                <th style="width: 28%;">단어 (Word)</th>
+                                <th>뜻 (Meaning)</th>
+                            </tr>
                         </thead>
                         <tbody id="history-words-body"></tbody>
                     </table>
                 </div>
-                <div class="btn-group" style="margin-top: 15px;">
-                    <button class="btn-retest" onclick="startHistoryRetest()">선택한 단어 재시험</button>
-                    <button class="btn-warning" onclick="clearHistory()">전체 기록 초기화</button>
+                <div class="btn-group">
+                    <button class="btn btn-retest" onclick="startHistoryRetest()">선택한 단어 재시험</button>
+                    <button class="btn btn-warning" onclick="clearHistory()">전체 기록 초기화</button>
                 </div>
             </div>
         </div>
     </div>
 </div>
 
+<!-- Toast Container -->
+<div id="toast-container" aria-live="polite"></div>
+
+<!-- Reusable Modal -->
+<div id="app-modal-backdrop" class="modal-backdrop" role="dialog" aria-modal="true" onclick="handleBackdropClick(event)">
+    <div class="modal-dialog" onclick="event.stopPropagation()">
+        <div class="modal-header">
+            <h3 id="modal-title" class="modal-title">알림</h3>
+            <button class="modal-close" onclick="closeModal()" aria-label="닫기">&times;</button>
+        </div>
+        <div id="modal-body" class="modal-body"></div>
+        <div id="modal-footer" class="modal-footer"></div>
+    </div>
+</div>
+
+<!-- Hidden File Input for JSON Import -->
+<input type="file" id="json-file-input" accept=".json,application/json" class="hidden">
+
 <script>
-    // 🚨 이전의 오염된 구버전 덤프 캐시를 브라우저 실행 즉시 100% 자동 영구 삭제
+    // 🚨 이전의 오염된 구버전 덤프 캐시를 브라우저 실행 즉시 자동 정리
     if (localStorage.getItem('words_clean_build_v20261120_v9') !== 'DONE') {
         localStorage.removeItem('myManageList');
         localStorage.removeItem('words_dataset_version');
         localStorage.removeItem('incorrectWords');
         localStorage.setItem('words_clean_build_v20261120_v9', 'DONE');
     }
+
+    const DATA_VERSION = '20261120-master-standard-v9';
+    const MANAGE_PAGE_SIZE = 100;
 
     const synonymGroups = [
         ["중지", "중단", "정지", "그만", "멈춤", "끝내"],
@@ -243,104 +1313,350 @@
         ["완화", "경감", "누그러", "진정"]
     ];
 
+    let currentView = 'test';
     let currentQuestions = [];
-    let isMeaningHidden = false; 
+    let isMeaningHidden = false;
     let incorrectWords = [];
-    let myBookList = [];       
-    let mainManageList = [];   
+    let myBookList = [];
+    let mainManageList = [];
     let studyHistory = {};
+    let selectedHistoryDate = null;
 
+    // Manage view pagination & search state
+    let manageSearchKeyword = '';
+    let manageCurrentPage = 1;
+    let manageSearchTimer = null;
+
+    // ---------- Utility Helpers ----------
+    function escapeHtml(str) {
+        return String(str == null ? '' : str)
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#39;');
+    }
+
+    function normalizeMeanings(meanings) {
+        if (Array.isArray(meanings)) {
+            return meanings.map(m => String(m).trim()).filter(Boolean);
+        }
+        return String(meanings || '').split(',').map(s => s.trim()).filter(Boolean);
+    }
+
+    function safeSetStorage(key, value) {
+        try {
+            localStorage.setItem(key, JSON.stringify(value));
+            return true;
+        } catch (e) {
+            showToast('저장 공간이 부족해 일부 데이터를 저장하지 못했습니다.', 'error');
+            return false;
+        }
+    }
+
+    function updateNavBadges() {
+        const bookBadge = document.getElementById('nav-book-badge');
+        const noteBadge = document.getElementById('nav-note-badge');
+        if (bookBadge) bookBadge.textContent = myBookList.length;
+        if (noteBadge) noteBadge.textContent = incorrectWords.length;
+    }
+
+    // ---------- Toast System ----------
+    function showToast(message, type = 'info', duration = 2600) {
+        const container = document.getElementById('toast-container');
+        const toast = document.createElement('div');
+        toast.className = `toast ${type}`;
+        const icon = type === 'success' ? '✅' : type === 'warning' ? '⚠️' : type === 'error' ? '❌' : 'ℹ️';
+        toast.innerHTML = `<span>${icon}</span><span>${escapeHtml(message)}</span>`;
+        container.appendChild(toast);
+
+        requestAnimationFrame(() => toast.classList.add('show'));
+        setTimeout(() => {
+            toast.classList.remove('show');
+            setTimeout(() => toast.remove(), 220);
+        }, duration);
+    }
+
+    // ---------- Custom Modal System ----------
+    let modalKeyHandler = null;
+
+    function openModal({ title, bodyHtml, buttons = [], onOpen = null }) {
+        const backdrop = document.getElementById('app-modal-backdrop');
+        document.getElementById('modal-title').textContent = title;
+        document.getElementById('modal-body').innerHTML = bodyHtml;
+
+        const footer = document.getElementById('modal-footer');
+        footer.innerHTML = '';
+        buttons.forEach(btnCfg => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = `btn ${btnCfg.className || 'btn-outline'}`;
+            btn.textContent = btnCfg.text;
+            btn.onclick = () => {
+                if (btnCfg.onClick) {
+                    const keepOpen = btnCfg.onClick();
+                    if (keepOpen === false) return;
+                }
+                if (btnCfg.close !== false) closeModal();
+            };
+            footer.appendChild(btn);
+        });
+
+        backdrop.classList.add('open');
+        if (modalKeyHandler) document.removeEventListener('keydown', modalKeyHandler);
+        modalKeyHandler = (e) => {
+            if (e.key === 'Escape') closeModal();
+        };
+        document.addEventListener('keydown', modalKeyHandler);
+
+        if (typeof onOpen === 'function') {
+            setTimeout(onOpen, 30);
+        }
+    }
+
+    function closeModal() {
+        const backdrop = document.getElementById('app-modal-backdrop');
+        backdrop.classList.remove('open');
+        if (modalKeyHandler) {
+            document.removeEventListener('keydown', modalKeyHandler);
+            modalKeyHandler = null;
+        }
+    }
+
+    function handleBackdropClick(e) {
+        if (e.target.id === 'app-modal-backdrop') closeModal();
+    }
+
+    function showConfirmModal({ title, message, confirmText = '확인', confirmClass = 'btn-reset', onConfirm }) {
+        openModal({
+            title,
+            bodyHtml: `<p style="margin: 0; white-space: pre-line;">${escapeHtml(message)}</p>`,
+            buttons: [
+                { text: '취소', className: 'btn-outline' },
+                { text: confirmText, className: confirmClass, onClick: onConfirm }
+            ]
+        });
+    }
+
+    function showEditWordModal({ title, word, meanings, onSave }) {
+        const meaningsStr = normalizeMeanings(meanings).join(', ');
+        openModal({
+            title: title || '단어 수정',
+            bodyHtml: `
+                <div class="form-field">
+                    <label for="modal-edit-word">영단어</label>
+                    <input type="text" id="modal-edit-word" value="${escapeHtml(word)}" autocomplete="off">
+                </div>
+                <div class="form-field">
+                    <label for="modal-edit-meanings">뜻 (쉼표로 구분)</label>
+                    <input type="text" id="modal-edit-meanings" value="${escapeHtml(meaningsStr)}" autocomplete="off">
+                </div>
+            `,
+            buttons: [
+                { text: '취소', className: 'btn-outline' },
+                {
+                    text: '저장',
+                    className: 'btn-submit',
+                    onClick: () => {
+                        const w = document.getElementById('modal-edit-word').value.trim();
+                        const m = normalizeMeanings(document.getElementById('modal-edit-meanings').value);
+                        if (!w || m.length === 0) {
+                            showToast('단어와 뜻을 모두 입력해주세요.', 'warning');
+                            return false;
+                        }
+                        onSave(w, m);
+                        return true;
+                    }
+                }
+            ],
+            onOpen: () => {
+                const wordEl = document.getElementById('modal-edit-word');
+                const meanEl = document.getElementById('modal-edit-meanings');
+                wordEl.focus();
+                wordEl.select();
+                wordEl.onkeydown = (e) => { if (e.key === 'Enter') meanEl.focus(); };
+                meanEl.onkeydown = (e) => {
+                    if (e.key === 'Enter') {
+                        const saveBtn = document.querySelector('#modal-footer .btn-submit');
+                        if (saveBtn) saveBtn.click();
+                    }
+                };
+            }
+        });
+    }
+
+    // ---------- Touch/Click Conceal ----------
+    function toggleReveal(el) {
+        if (!el.classList.contains('concealed')) return;
+        el.classList.toggle('revealed');
+    }
+
+    // ---------- Initialization ----------
     window.onload = function() {
-        try { 
+        try {
             const parsed = JSON.parse(localStorage.getItem('incorrectWords'));
             if (Array.isArray(parsed)) {
-                incorrectWords = parsed.map((w, idx) => {
-                    if (!w.timestamp) w.timestamp = Date.now() + idx; 
-                    return w;
-                });
+                incorrectWords = parsed.map((w, idx) => ({
+                    ...w,
+                    meanings: normalizeMeanings(w.meanings),
+                    timestamp: w.timestamp || (Date.now() + idx)
+                }));
             }
-        } catch(e) {}
-        try {
-            const savedBook = localStorage.getItem('userCustomBookStore');
-            if (savedBook) myBookList = JSON.parse(savedBook);
-        } catch(e) {}
-        try {
-            const savedHistory = localStorage.getItem('studyHistory');
-            if (savedHistory) studyHistory = JSON.parse(savedHistory);
-        } catch(e) {}
-        try {
-            const currentDataVersion = '20261120-master-standard-v9';
-            const savedDataVersion = localStorage.getItem('words_dataset_version');
+        } catch (e) {}
 
-            // 항상 최신 defaultWords를 우선 로드
+        try {
+            const savedBook = JSON.parse(localStorage.getItem('userCustomBookStore'));
+            if (Array.isArray(savedBook)) {
+                myBookList = savedBook.map(w => ({ ...w, meanings: normalizeMeanings(w.meanings) }));
+            }
+        } catch (e) {}
+
+        try {
+            const savedHistory = JSON.parse(localStorage.getItem('studyHistory'));
+            if (savedHistory && typeof savedHistory === 'object') {
+                studyHistory = savedHistory;
+            }
+        } catch (e) {}
+
+        try {
+            const savedDataVersion = localStorage.getItem('words_dataset_version');
             if (typeof defaultWords !== 'undefined' && defaultWords.length > 0) {
                 const defaultMap = new Map(defaultWords.map(w => [w.word.toLowerCase(), w.meanings]));
 
-                // 버전이 다르거나 데이터가 없으면 words.js로 전면 갱신
-                if (savedDataVersion !== currentDataVersion || !localStorage.getItem('myManageList')) {
-                    mainManageList = [...defaultWords];
-                    localStorage.setItem('words_dataset_version', currentDataVersion);
-                    localStorage.setItem('myManageList', JSON.stringify(mainManageList));
+                if (savedDataVersion !== DATA_VERSION || !localStorage.getItem('myManageList')) {
+                    mainManageList = defaultWords.map(w => ({ word: w.word, meanings: [...w.meanings] }));
+                    localStorage.setItem('words_dataset_version', DATA_VERSION);
+                    safeSetStorage('myManageList', mainManageList);
                 } else {
                     try {
                         const savedManage = JSON.parse(localStorage.getItem('myManageList'));
-                        // 저장된 목록이 있더라도 각 단어의 뜻은 defaultWords의 최신 정제 뜻으로 동기화
                         mainManageList = savedManage.map(item => {
+                            if (item.userEdited) return item;
                             const newM = defaultMap.get(item.word.toLowerCase());
-                            return newM ? { ...item, meanings: newM } : item;
+                            return newM ? { ...item, meanings: [...newM] } : item;
                         });
-                        localStorage.setItem('myManageList', JSON.stringify(mainManageList));
-                    } catch(e) {
-                        mainManageList = [...defaultWords];
+                        safeSetStorage('myManageList', mainManageList);
+                    } catch (e) {
+                        mainManageList = defaultWords.map(w => ({ word: w.word, meanings: [...w.meanings] }));
                     }
                 }
 
-                // 오답노트 뜻도 항상 최신 defaultWords 뜻으로 동기화
+                // 오답노트 동기화 (사용자 수정 단어는 보존)
                 let noteUpdated = false;
                 incorrectWords.forEach(item => {
+                    if (item.userEdited) return;
                     const newMeanings = defaultMap.get(item.word.toLowerCase());
                     if (newMeanings && JSON.stringify(item.meanings) !== JSON.stringify(newMeanings)) {
-                        item.meanings = newMeanings;
+                        item.meanings = [...newMeanings];
                         noteUpdated = true;
                     }
                 });
-                if (noteUpdated) {
-                    try { localStorage.setItem('incorrectWords', JSON.stringify(incorrectWords)); } catch(e) {}
-                }
+                if (noteUpdated) safeSetStorage('incorrectWords', incorrectWords);
 
-                // 내 단어장 뜻도 항상 최신 defaultWords 뜻으로 동기화
+                // 내 단어장 동기화 (사용자 수정 단어는 보존)
                 let bookUpdated = false;
                 myBookList.forEach(item => {
+                    if (item.userEdited) return;
                     const newMeanings = defaultMap.get(item.word.toLowerCase());
                     if (newMeanings && JSON.stringify(item.meanings) !== JSON.stringify(newMeanings)) {
-                        item.meanings = newMeanings;
+                        item.meanings = [...newMeanings];
                         bookUpdated = true;
                     }
                 });
-                if (bookUpdated) {
-                    try { localStorage.setItem('userCustomBookStore', JSON.stringify(myBookList)); } catch(e) {}
-                }
+                if (bookUpdated) safeSetStorage('userCustomBookStore', myBookList);
+
+                // 학습 기록 동기화 (과거 구버전 뜻 잔재 정리)
+                let historyUpdated = false;
+                Object.keys(studyHistory).forEach(date => {
+                    const list = studyHistory[date];
+                    if (!Array.isArray(list)) return;
+                    list.forEach(item => {
+                        if (item.userEdited) return;
+                        const newMeanings = defaultMap.get(String(item.word || '').toLowerCase());
+                        if (newMeanings && JSON.stringify(item.meanings) !== JSON.stringify(newMeanings)) {
+                            item.meanings = [...newMeanings];
+                            historyUpdated = true;
+                        }
+                    });
+                });
+                if (historyUpdated) safeSetStorage('studyHistory', studyHistory);
             } else {
                 mainManageList = [];
             }
-        } catch(e) {
+        } catch (e) {
             mainManageList = (typeof defaultWords !== 'undefined') ? [...defaultWords] : [];
         }
+
+        updateNavBadges();
         startNewTest();
     };
 
-    function resetManageToDefaultWords() {
+    function confirmResetManageToDefault() {
         if (typeof defaultWords === 'undefined' || defaultWords.length === 0) {
-            return alert("기본 단어장 데이터를 불러올 수 없습니다. words.js를 확인해주세요.");
+            showToast('기본 단어장(words.js)을 불러올 수 없습니다.', 'error');
+            return;
         }
-        mainManageList = [...defaultWords];
-        localStorage.setItem('words_dataset_version', '20261120-master-standard-v9');
-        saveManageList();
-        renderManageTable();
-        startNewTest();
-        alert(`성공적으로 기본 단어장(${defaultWords.length}단어)과 동기화되었습니다!`);
+        showConfirmModal({
+            title: '기본 단어장 동기화',
+            message: `현재 단어 풀을 기본 단어장(${defaultWords.length.toLocaleString()}단어)으로 초기화할까요?\n단어 풀에서 직접 추가·수정한 내용은 기본값으로 되돌아갑니다.`,
+            confirmText: '동기화 실행',
+            confirmClass: 'btn-warning',
+            onConfirm: () => {
+                mainManageList = defaultWords.map(w => ({ word: w.word, meanings: [...w.meanings] }));
+                localStorage.setItem('words_dataset_version', DATA_VERSION);
+                saveManageList();
+                manageCurrentPage = 1;
+                renderManageTable();
+                startNewTest();
+                showToast(`기본 단어장(${defaultWords.length.toLocaleString()}단어)과 동기화되었습니다.`, 'success');
+            }
+        });
     }
 
+    // ---------- View Switching ----------
+    function switchView(viewName) {
+        currentView = viewName;
+        ['test', 'book', 'note', 'manage', 'history'].forEach(v => {
+            document.getElementById(`${v}-view`).classList.toggle('hidden', v !== viewName);
+        });
+
+        document.querySelectorAll('.nav-btn[data-view]').forEach(btn => {
+            btn.classList.toggle('active', btn.getAttribute('data-view') === viewName);
+        });
+
+        const toggleBtn = document.getElementById('toggle-meaning-btn');
+        const showToggle = (viewName === 'book' || viewName === 'note' || viewName === 'history');
+        toggleBtn.classList.toggle('hidden', !showToggle);
+
+        if (viewName === 'test') {
+            document.getElementById('main-title').textContent = 'Daily word test 📝';
+        } else if (viewName === 'book') {
+            document.getElementById('main-title').textContent = '나만의 단어장 📖';
+            renderBookTable();
+        } else if (viewName === 'note') {
+            document.getElementById('main-title').textContent = '나만의 오답노트 📒';
+            renderIncorrectNote();
+        } else if (viewName === 'manage') {
+            document.getElementById('main-title').textContent = '단어 풀 관리 ⚙️';
+            renderManageTable();
+        } else if (viewName === 'history') {
+            document.getElementById('main-title').textContent = '학습 기록 📅';
+            renderHistoryView();
+        }
+    }
+
+    function toggleMeanings() {
+        isMeaningHidden = !isMeaningHidden;
+        const btn = document.getElementById('toggle-meaning-btn');
+        btn.textContent = isMeaningHidden ? '뜻 보이기 👁️' : '뜻 가리기 ⬛';
+        btn.classList.toggle('is-active', isMeaningHidden);
+
+        if (currentView === 'book') renderBookTable();
+        if (currentView === 'note') renderIncorrectNote();
+        if (currentView === 'history' && selectedHistoryDate) renderHistoryWords(selectedHistoryDate);
+    }
+
+    // ---------- Test View ----------
     function getTestLimit() {
         const select = document.getElementById('question-count-select');
         if (!select) return 30;
@@ -356,318 +1672,355 @@
         const customInput = document.getElementById('custom-question-count');
         if (selectVal === 'custom') {
             customInput.classList.remove('hidden');
-            if(!customInput.value) customInput.value = 50;
+            if (!customInput.value) customInput.value = 50;
             customInput.focus();
         } else {
             customInput.classList.add('hidden');
         }
     }
 
-    function switchView(viewName) {
-        document.getElementById('test-view').classList.add('hidden');
-        document.getElementById('book-view').classList.add('hidden');
-        document.getElementById('note-view').classList.add('hidden');
-        document.getElementById('manage-view').classList.add('hidden');
-        const historyView = document.getElementById('history-view');
-        if (historyView) historyView.classList.add('hidden');
-        document.getElementById('toggle-meaning-btn').classList.add('hidden');
-
-        if (viewName === 'test') {
-            document.getElementById('test-view').classList.remove('hidden');
-            document.getElementById('main-title').innerText = 'Daily word test 📝';
-        } else if (viewName === 'book') {
-            document.getElementById('book-view').classList.remove('hidden');
-            document.getElementById('toggle-meaning-btn').classList.remove('hidden'); 
-            document.getElementById('main-title').innerText = '나만의 보관함 📖';
-            renderBookTable();
-        } else if (viewName === 'note') {
-            document.getElementById('note-view').classList.remove('hidden');
-            document.getElementById('toggle-meaning-btn').classList.remove('hidden');
-            document.getElementById('main-title').innerText = '나만의 오답노트 📒';
-            renderIncorrectNote();
-        } else if (viewName === 'manage') {
-            document.getElementById('manage-view').classList.remove('hidden');
-            document.getElementById('main-title').innerText = '단어 풀 관리 ⚙️';
-            renderManageTable();
-        } else if (viewName === 'history') {
-            document.getElementById('history-view').classList.remove('hidden');
-            document.getElementById('toggle-meaning-btn').classList.remove('hidden');
-            document.getElementById('main-title').innerText = '학습 기록 📅';
-            renderHistoryView();
-        }
-    }
-
-    function toggleMeanings() {
-        isMeaningHidden = !isMeaningHidden;
-        const btn = document.getElementById('toggle-meaning-btn');
-        btn.innerText = isMeaningHidden ? '뜻 보이기 👁️' : '뜻 가리기 ⬛';
-        renderIncorrectNote();
-        renderBookTable();
-        if (typeof renderHistoryView === 'function') renderHistoryView();
-    }
-
-    function renderBookTable() {
-        const tbody = document.getElementById('book-body');
+    function renderTestRows() {
+        const tbody = document.getElementById('test-body');
         tbody.innerHTML = '';
-        document.getElementById('book-count').innerText = myBookList.length;
 
-        if (myBookList.length === 0) {
-            tbody.innerHTML = `<tr><td colspan="4" style="padding: 40px; color: #888;">보관함이 비어있습니다. 오답노트에서 추가하거나 등록해 보세요!</td></tr>`;
-            return;
-        }
-
-        myBookList.forEach((item, index) => {
-            const safeMeanings = Array.isArray(item.meanings) ? item.meanings : [item.meanings];
+        const frag = document.createDocumentFragment();
+        currentQuestions.forEach((q, index) => {
             const tr = document.createElement('tr');
-            const hideClass = isMeaningHidden ? 'concealed' : ''; 
             tr.innerHTML = `
-                <td>${index + 1}</td>
-                <td style="font-weight: bold; color: #2c3e50; font-size: 16px;">${item.word}</td>
-                <td style="padding: 10px;">
-                    <div class="${hideClass}" style="display:inline-block; padding: 6px 10px; width: 100%; box-sizing: border-box; color: #007bff; font-weight: bold;">${safeMeanings.join(', ')}</div>
+                <td class="col-no">${index + 1}</td>
+                <td class="word-cell" oncontextmenu="openTestWordEdit(event, ${index})" title="우클릭 또는 연필 버튼으로 수정">
+                    <div class="word-cell-inner">
+                        <span id="test-word-${index}">${escapeHtml(q.word)}</span>
+                        <button type="button" class="inline-edit-trigger" onclick="openTestWordEdit(event, ${index})" title="단어 및 뜻 수정" aria-label="단어 수정">✏️</button>
+                    </div>
                 </td>
-                <td><button class="btn-delete" onclick="deleteFromBook(${index})">삭제</button></td>
-            `;
-            tbody.appendChild(tr);
-        });
-    }
-
-    function addWordToBookDirect() {
-        const wordInput = document.getElementById('book-new-word').value.trim();
-        const meaningsInput = document.getElementById('book-new-meanings').value.trim();
-        if (!wordInput || !meaningsInput) return alert("영단어와 뜻을 모두 입력해주세요!");
-        
-        const meaningsArray = meaningsInput.split(',').map(s => s.trim()).filter(s => s.length > 0);
-        myBookList.push({ word: wordInput, meanings: meaningsArray });
-        localStorage.setItem('userCustomBookStore', JSON.stringify(myBookList));
-        
-        document.getElementById('book-new-word').value = '';
-        document.getElementById('book-new-meanings').value = '';
-        renderBookTable();
-    }
-
-    function deleteFromBook(index) {
-        if (confirm(`'${myBookList[index].word}' 단어를 보관함에서 삭제할까요?`)) {
-            myBookList.splice(index, 1);
-            localStorage.setItem('userCustomBookStore', JSON.stringify(myBookList));
-            renderBookTable();
-        }
-    }
-
-    function renderManageTable() {
-        const tbody = document.getElementById('manage-body');
-        tbody.innerHTML = '';
-        document.getElementById('manage-count').innerText = mainManageList.length;
-
-        mainManageList.forEach((item, index) => {
-            const safeMeanings = Array.isArray(item.meanings) ? item.meanings : [item.meanings];
-            const tr = document.createElement('tr');
-            tr.innerHTML = `
-                <td>${index + 1}</td>
-                <td style="font-weight: bold; color: #333; font-size: 16px;">${item.word}</td>
-                <td style="color: #007bff; font-weight: bold;">${safeMeanings.join(', ')}</td>
                 <td>
-                    <button class="btn-edit" onclick="editManageWord(${index})">수정</button>
-                    <button class="btn-delete" onclick="deleteManageWord(${index})">삭제</button>
+                    <input type="text" class="answer-input" id="answer-${index}" autocomplete="off" placeholder="뜻 입력" onkeydown="handleAnswerKeydown(event, ${index})">
+                    <span id="result-${index}" class="result-text"></span>
                 </td>
             `;
-            tbody.appendChild(tr);
+            frag.appendChild(tr);
         });
+        tbody.appendChild(frag);
+        document.querySelector('#test-view .table-container').scrollTop = 0;
     }
 
-    function saveManageList() {
-        localStorage.setItem('myManageList', JSON.stringify(mainManageList));
-    }
-
-    function addManageWord() {
-        const w = document.getElementById('manage-new-word').value.trim();
-        const m = document.getElementById('manage-new-meanings').value.trim();
-        if (!w || !m) return alert("단어와 뜻을 모두 입력해주세요.");
-        
-        const mArr = m.split(',').map(s => s.trim()).filter(s => s.length > 0);
-        mainManageList.unshift({ word: w, meanings: mArr }); 
-        saveManageList();
-        renderManageTable();
-        document.getElementById('manage-new-word').value = '';
-        document.getElementById('manage-new-meanings').value = '';
-    }
-
-    function editManageWord(index) {
-        const item = mainManageList[index];
-        const newWord = prompt("단어를 수정하세요:", item.word);
-        if (newWord === null) return;
-        
-        const currentMeanings = Array.isArray(item.meanings) ? item.meanings.join(', ') : item.meanings;
-        const newMeanings = prompt("뜻을 수정하세요 (쉼표로 구분):", currentMeanings);
-        if (newMeanings === null) return;
-
-        mainManageList[index].word = newWord.trim();
-        mainManageList[index].meanings = newMeanings.split(',').map(s => s.trim()).filter(s => s.length > 0);
-        saveManageList();
-        renderManageTable();
-    }
-
-    function deleteManageWord(index) {
-        if (confirm(`'${mainManageList[index].word}' 단어를 풀에서 완전히 삭제하시겠습니까?`)) {
-            mainManageList.splice(index, 1);
-            saveManageList();
-            renderManageTable();
+    function handleAnswerKeydown(event, index) {
+        if (event.key === 'Enter') {
+            event.preventDefault();
+            const nextInput = document.getElementById(`answer-${index + 1}`);
+            if (nextInput) {
+                nextInput.focus();
+            } else {
+                document.getElementById('btn-grade').focus();
+            }
         }
     }
 
-    function searchManageWord() {
-        const keyword = document.getElementById('manage-search').value.toLowerCase();
-        const rows = document.querySelectorAll('#manage-body tr');
-        rows.forEach(row => {
-            const text = row.textContent.toLowerCase();
-            row.style.display = text.includes(keyword) ? '' : 'none';
-        });
-    }
-
-    function handleRightClickEdit(event, testIndex) {
-        event.preventDefault(); 
-        
+    function openTestWordEdit(event, testIndex) {
+        event.preventDefault();
         const q = currentQuestions[testIndex];
+        if (!q) return;
         const originalWord = q.word;
-
         const manageIndex = mainManageList.findIndex(item => item.word === originalWord);
-        let targetItem = manageIndex !== -1 ? mainManageList[manageIndex] : q; 
+        const targetItem = manageIndex !== -1 ? mainManageList[manageIndex] : q;
 
-        const newWord = prompt(`[${originalWord}] 단어를 수정하세요:`, targetItem.word);
-        if (newWord === null) return; 
-        
-        const currentMeanings = Array.isArray(targetItem.meanings) ? targetItem.meanings.join(', ') : targetItem.meanings;
-        const newMeanings = prompt(`[${newWord}] 뜻을 수정하세요 (쉼표로 구분):`, currentMeanings);
-        if (newMeanings === null) return;
+        showEditWordModal({
+            title: `[${originalWord}] 단어 수정`,
+            word: targetItem.word,
+            meanings: targetItem.meanings,
+            onSave: (updatedWord, updatedMeanings) => {
+                if (manageIndex !== -1) {
+                    mainManageList[manageIndex].word = updatedWord;
+                    mainManageList[manageIndex].meanings = updatedMeanings;
+                    mainManageList[manageIndex].userEdited = true;
+                    saveManageList();
+                }
 
-        const updatedWord = newWord.trim();
-        const updatedMeanings = newMeanings.split(',').map(s => s.trim()).filter(s => s.length > 0);
+                currentQuestions[testIndex].word = updatedWord;
+                currentQuestions[testIndex].meanings = updatedMeanings;
+                currentQuestions[testIndex].userEdited = true;
 
-        if(manageIndex !== -1) {
-            mainManageList[manageIndex].word = updatedWord;
-            mainManageList[manageIndex].meanings = updatedMeanings;
-            saveManageList();
-        }
+                const wordSpan = document.getElementById(`test-word-${testIndex}`);
+                if (wordSpan) wordSpan.textContent = updatedWord;
 
-        currentQuestions[testIndex].word = updatedWord;
-        currentQuestions[testIndex].meanings = updatedMeanings;
-        event.currentTarget.innerText = updatedWord; 
+                const noteIndex = incorrectWords.findIndex(n => n.word === originalWord);
+                if (noteIndex !== -1) {
+                    incorrectWords[noteIndex].word = updatedWord;
+                    incorrectWords[noteIndex].meanings = updatedMeanings;
+                    incorrectWords[noteIndex].userEdited = true;
+                    safeSetStorage('incorrectWords', incorrectWords);
+                }
 
-        const noteIndex = incorrectWords.findIndex(n => n.word === originalWord);
-        if (noteIndex !== -1) {
-            incorrectWords[noteIndex].word = updatedWord;
-            incorrectWords[noteIndex].meanings = updatedMeanings;
-            try { localStorage.setItem('incorrectWords', JSON.stringify(incorrectWords)); } catch(e) {}
-        }
+                const bookIndex = myBookList.findIndex(b => b.word === originalWord);
+                if (bookIndex !== -1) {
+                    myBookList[bookIndex].word = updatedWord;
+                    myBookList[bookIndex].meanings = updatedMeanings;
+                    myBookList[bookIndex].userEdited = true;
+                    safeSetStorage('userCustomBookStore', myBookList);
+                }
 
-        const bookIndex = myBookList.findIndex(b => b.word === originalWord);
-        if (bookIndex !== -1) {
-            myBookList[bookIndex].word = updatedWord;
-            myBookList[bookIndex].meanings = updatedMeanings;
-            try { localStorage.setItem('userCustomBookStore', JSON.stringify(myBookList)); } catch(e) {}
-        }
-
-        alert(`단어가 성공적으로 수정되었습니다.\n- 단어: ${updatedWord}\n- 뜻: ${updatedMeanings.join(', ')}`);
+                showToast(`'${updatedWord}' 단어가 수정되었습니다.`, 'success');
+            }
+        });
     }
 
     function startTestWithData(wordData, limit = getTestLimit()) {
         if (!wordData || wordData.length === 0) return;
-        const tbody = document.getElementById('test-body');
-        tbody.innerHTML = '';
-        document.getElementById('score-board').innerText = '';
+        document.getElementById('score-board').innerHTML = '';
 
         wordData.forEach(w => {
             if (typeof w.testCount === 'undefined') w.testCount = 0;
-            w._randomSeed = Math.random(); 
+            w._randomSeed = Math.random();
         });
 
-        let sortedWords = [...wordData].sort((a, b) => {
-            if (a.testCount === b.testCount) {
-                return a._randomSeed - b._randomSeed;
-            }
+        const sortedWords = [...wordData].sort((a, b) => {
+            if (a.testCount === b.testCount) return a._randomSeed - b._randomSeed;
             return a.testCount - b.testCount;
         });
 
         const testCount = Math.min(limit, sortedWords.length);
         currentQuestions = sortedWords.slice(0, testCount);
 
-        // words.js의 최신 정제된 뜻으로 강제 동기화
+        // 사용자 수정 단어가 아닌 경우에만 words.js 최신 뜻 반영
         if (typeof defaultWords !== 'undefined' && defaultWords.length > 0) {
             const defaultMap = new Map(defaultWords.map(w => [w.word.toLowerCase(), w.meanings]));
             currentQuestions.forEach(q => {
+                if (q.userEdited) return;
                 const latestM = defaultMap.get(q.word.toLowerCase());
                 if (latestM && latestM.length > 0) {
-                    q.meanings = latestM;
+                    q.meanings = [...latestM];
                 }
             });
         }
 
-        currentQuestions.forEach(q => {
-            q.testCount += 1;
-        });
+        currentQuestions.forEach(q => { q.testCount += 1; });
+        if (wordData === mainManageList) saveManageList();
 
-        if (wordData === mainManageList) {
-            saveManageList();
-        }
-
-        currentQuestions.forEach((q, index) => {
-            const tr = document.createElement('tr');
-            tr.innerHTML = `
-                <td>${index + 1}</td>
-                <td class="editable-word" style="font-weight: bold; font-size: 16px; color: #333;" title="우클릭하여 단어 및 뜻 수정" oncontextmenu="handleRightClickEdit(event, ${index})">${q.word}</td>
-                <td>
-                    <input type="text" id="answer-${index}" autocomplete="off">
-                    <span id="result-${index}" class="result-text"></span>
-                </td>
-            `;
-            tbody.appendChild(tr);
-        });
-        document.querySelector('#test-view .table-container').scrollTop = 0;
+        renderTestRows();
     }
 
     function startNewTest() {
-        if (mainManageList.length === 0) return alert("출제할 단어 데이터가 없습니다! 단어 관리를 확인해주세요.");
+        if (mainManageList.length === 0) {
+            showToast('출제할 단어 데이터가 없습니다. 단어 풀을 확인해주세요.', 'warning');
+            return;
+        }
+        document.getElementById('main-title').textContent = 'Daily word test 📝';
         startTestWithData(mainManageList);
     }
 
     function retestCurrent() {
-        if (currentQuestions.length === 0) return alert("현재 출제된 단어가 없습니다!");
-        const limit = currentQuestions.length;
-        const tbody = document.getElementById('test-body');
-        tbody.innerHTML = '';
-        document.getElementById('score-board').innerText = '진행하던 단어들의 위치가 재배치되었습니다. 다시 풀어보세요!';
-
-        let newArr = [...currentQuestions];
-        for (let i = newArr.length - 1; i > 0; i--) {
-            const j = Math.floor(Math.random() * (i + 1));
-            [newArr[i], newArr[j]] = [newArr[j], newArr[i]];
+        if (currentQuestions.length === 0) {
+            showToast('현재 출제된 단어가 없습니다.', 'warning');
+            return;
         }
-        currentQuestions = newArr;
+        currentQuestions = shuffleArray(currentQuestions);
+        renderTestRows();
+        document.getElementById('score-board').innerHTML = '<span class="score-pill">단어 순서를 섞었습니다. 다시 풀어보세요!</span>';
+    }
+
+    // ---------- Grading ----------
+    function getEditDistance(a, b) {
+        if (a.length === 0) return b.length;
+        if (b.length === 0) return a.length;
+        const matrix = [];
+        for (let i = 0; i <= b.length; i++) matrix[i] = [i];
+        for (let j = 0; j <= a.length; j++) matrix[0][j] = j;
+        for (let i = 1; i <= b.length; i++) {
+            for (let j = 1; j <= a.length; j++) {
+                if (b.charAt(i - 1) === a.charAt(j - 1)) matrix[i][j] = matrix[i - 1][j - 1];
+                else matrix[i][j] = Math.min(matrix[i - 1][j - 1] + 1, matrix[i][j - 1] + 1, matrix[i - 1][j] + 1);
+            }
+        }
+        return matrix[b.length][a.length];
+    }
+
+    function isFlexibleMatch(userInput, meanings) {
+        const userParts = userInput.split(/[,/]+/).map(s => s.trim().replace(/[\s~…]+/g, '')).filter(Boolean);
+        if (userParts.length === 0) return false;
+
+        return userParts.some(cleanInput => {
+            return meanings.some(meaning => {
+                const cleanMeaning = String(meaning).replace(/[\s~…]+/g, '');
+                if (cleanMeaning === cleanInput) return true;
+
+                let isSynonymMatch = false;
+                synonymGroups.forEach(group => {
+                    const matchInput = group.find(g => cleanInput.includes(g));
+                    const matchMeaning = group.find(g => cleanMeaning.includes(g));
+                    if (matchInput && matchMeaning) {
+                        const tailInput = cleanInput.replace(matchInput, '');
+                        const tailMeaning = cleanMeaning.replace(matchMeaning, '');
+                        if (tailInput === tailMeaning) isSynonymMatch = true;
+                    }
+                });
+                if (isSynonymMatch) return true;
+
+                if (cleanMeaning.length >= 4 && cleanInput.length >= 4) {
+                    if (getEditDistance(cleanMeaning, cleanInput) <= 1) return true;
+                }
+                return false;
+            });
+        });
+    }
+
+    function gradeTest() {
+        const total = currentQuestions.length;
+        if (total === 0) return;
+
+        let defaultMap = null;
+        if (typeof defaultWords !== 'undefined' && defaultWords.length > 0) {
+            defaultMap = new Map(defaultWords.map(w => [w.word.toLowerCase(), w.meanings]));
+        }
+
+        let finalScore = 0;
 
         currentQuestions.forEach((q, index) => {
+            const inputElement = document.getElementById(`answer-${index}`);
+            const resultElement = document.getElementById(`result-${index}`);
+            let safeMeanings = normalizeMeanings(q.meanings);
+
+            if (!q.userEdited && defaultMap) {
+                const latestM = defaultMap.get(q.word.toLowerCase());
+                if (latestM && latestM.length > 0) {
+                    safeMeanings = [...latestM];
+                    q.meanings = [...latestM];
+                }
+            }
+
+            inputElement.classList.remove('is-correct', 'is-incorrect');
+
+            if (isFlexibleMatch(inputElement.value, safeMeanings)) {
+                resultElement.textContent = '⭕ 정답';
+                resultElement.className = 'result-text correct';
+                inputElement.classList.add('is-correct');
+                finalScore++;
+            } else {
+                resultElement.innerHTML = `❌ 오답 (정답: <span style="color: var(--primary);">${escapeHtml(safeMeanings.join(', '))}</span>)`;
+                resultElement.className = 'result-text incorrect';
+                inputElement.classList.add('is-incorrect');
+
+                if (!incorrectWords.some(n => n.word === q.word)) {
+                    incorrectWords.push({ word: q.word, meanings: safeMeanings, timestamp: Date.now(), userEdited: !!q.userEdited });
+                }
+            }
+        });
+
+        safeSetStorage('incorrectWords', incorrectWords);
+        updateNavBadges();
+
+        const pct = Math.round((finalScore / total) * 100);
+        document.getElementById('score-board').innerHTML = `<span class="score-pill">결과: ${finalScore} / ${total} 점 (${pct}%)</span>`;
+        document.querySelector('#test-view .table-container').scrollTop = 0;
+
+        saveStudyHistory(currentQuestions);
+        showToast(`채점 완료! ${finalScore}/${total}점 (${pct}%)`, finalScore === total ? 'success' : 'info');
+    }
+
+    // ---------- My Book View ----------
+    function renderBookTable() {
+        const tbody = document.getElementById('book-body');
+        tbody.innerHTML = '';
+        document.getElementById('book-count').textContent = myBookList.length;
+        updateNavBadges();
+
+        if (myBookList.length === 0) {
+            tbody.innerHTML = `<tr><td colspan="4" class="empty-cell">보관함이 비어있습니다. 오답노트에서 추가하거나 위 입력창에서 직접 등록해보세요.</td></tr>`;
+            return;
+        }
+
+        const hideClass = isMeaningHidden ? 'concealed' : '';
+        const frag = document.createDocumentFragment();
+        myBookList.forEach((item, index) => {
+            const safeMeanings = normalizeMeanings(item.meanings);
             const tr = document.createElement('tr');
             tr.innerHTML = `
-                <td>${index + 1}</td>
-                <td class="editable-word" style="font-weight: bold; font-size: 16px; color: #333;" title="우클릭하여 단어 및 뜻 수정" oncontextmenu="handleRightClickEdit(event, ${index})">${q.word}</td>
-                <td>
-                    <input type="text" id="answer-${index}" autocomplete="off">
-                    <span id="result-${index}" class="result-text"></span>
+                <td class="col-no">${index + 1}</td>
+                <td class="word-cell">${escapeHtml(item.word)}</td>
+                <td class="meaning-cell">
+                    <div class="meaning-box ${hideClass}" onclick="toggleReveal(this)">${escapeHtml(safeMeanings.join(', '))}</div>
+                </td>
+                <td class="action-cell">
+                    <button class="btn btn-warning btn-sm" onclick="editBookWord(${index})">수정</button>
+                    <button class="btn btn-reset btn-sm" onclick="deleteFromBook(${index})">삭제</button>
                 </td>
             `;
-            tbody.appendChild(tr);
+            frag.appendChild(tr);
         });
-        document.querySelector('#test-view .table-container').scrollTop = 0;
+        tbody.appendChild(frag);
     }
 
-    function startIncorrectTest() {
-        if (incorrectWords.length === 0) return alert("저장된 오답이 없습니다!");
+    function addWordToBookDirect() {
+        const wordEl = document.getElementById('book-new-word');
+        const meanEl = document.getElementById('book-new-meanings');
+        const wordInput = wordEl.value.trim();
+        const meaningsArray = normalizeMeanings(meanEl.value);
+
+        if (!wordInput || meaningsArray.length === 0) {
+            showToast('영단어와 뜻을 모두 입력해주세요.', 'warning');
+            return;
+        }
+
+        if (myBookList.some(w => w.word.toLowerCase() === wordInput.toLowerCase())) {
+            showToast(`'${wordInput}' 은(는) 이미 내 단어장에 있습니다.`, 'warning');
+            return;
+        }
+
+        myBookList.push({ word: wordInput, meanings: meaningsArray, userEdited: true });
+        safeSetStorage('userCustomBookStore', myBookList);
+
+        wordEl.value = '';
+        meanEl.value = '';
+        wordEl.focus();
+        renderBookTable();
+        showToast(`'${wordInput}' 단어를 보관함에 등록했습니다.`, 'success');
+    }
+
+    function editBookWord(index) {
+        const item = myBookList[index];
+        if (!item) return;
+        showEditWordModal({
+            title: '내 단어장 수정',
+            word: item.word,
+            meanings: item.meanings,
+            onSave: (w, m) => {
+                myBookList[index] = { ...item, word: w, meanings: m, userEdited: true };
+                safeSetStorage('userCustomBookStore', myBookList);
+                renderBookTable();
+                showToast(`'${w}' 단어가 수정되었습니다.`, 'success');
+            }
+        });
+    }
+
+    function deleteFromBook(index) {
+        const target = myBookList[index];
+        if (!target) return;
+        showConfirmModal({
+            title: '단어 삭제',
+            message: `'${target.word}' 단어를 내 단어장에서 삭제할까요?`,
+            confirmText: '삭제',
+            onConfirm: () => {
+                myBookList.splice(index, 1);
+                safeSetStorage('userCustomBookStore', myBookList);
+                renderBookTable();
+                showToast(`'${target.word}' 단어를 삭제했습니다.`, 'info');
+            }
+        });
+    }
+
+    function startBookTest() {
+        if (myBookList.length === 0) {
+            showToast('내 단어장이 비어있습니다. 먼저 단어를 추가해주세요.', 'warning');
+            return;
+        }
         switchView('test');
-        document.getElementById('main-title').innerText = '오답 집중 테스트 🔥';
-        startTestWithData(incorrectWords);
+        document.getElementById('main-title').textContent = `내 단어장 시험 📖 (${myBookList.length}단어)`;
+        startTestWithData(myBookList, Math.min(getTestLimit(), myBookList.length));
     }
 
+    // ---------- Incorrect Note View ----------
     function shuffleArray(array) {
-        let newArr = [...array];
+        const newArr = [...array];
         for (let i = newArr.length - 1; i > 0; i--) {
             const j = Math.floor(Math.random() * (i + 1));
             [newArr[i], newArr[j]] = [newArr[j], newArr[i]];
@@ -675,304 +2028,402 @@
         return newArr;
     }
 
+    function renderIncorrectNote() {
+        const tbody = document.getElementById('note-body');
+        tbody.innerHTML = '';
+        document.getElementById('note-count').textContent = incorrectWords.length;
+        updateNavBadges();
+
+        if (incorrectWords.length === 0) {
+            tbody.innerHTML = `<tr><td colspan="4" class="empty-cell">오답노트가 비어있습니다. 시험에서 틀린 단어가 자동으로 이곳에 모입니다.</td></tr>`;
+            return;
+        }
+
+        const hideClass = isMeaningHidden ? 'concealed' : '';
+        const frag = document.createDocumentFragment();
+        incorrectWords.forEach((q, index) => {
+            const safeMeanings = normalizeMeanings(q.meanings);
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+                <td class="col-no">${index + 1}</td>
+                <td class="word-cell" style="color: var(--danger);">${escapeHtml(q.word)}</td>
+                <td class="meaning-cell">
+                    <div class="meaning-box ${hideClass}" onclick="toggleReveal(this)">${escapeHtml(safeMeanings.join(', '))}</div>
+                </td>
+                <td class="action-cell">
+                    <button class="btn btn-retest btn-sm" onclick="addNoteToBook(${index})">➕ 단어장</button>
+                    <button class="btn btn-reset btn-sm" onclick="deleteFromNote(${index})">삭제</button>
+                </td>
+            `;
+            frag.appendChild(tr);
+        });
+        tbody.appendChild(frag);
+    }
+
+    function startIncorrectTest() {
+        if (incorrectWords.length === 0) {
+            showToast('저장된 오답이 없습니다.', 'warning');
+            return;
+        }
+        switchView('test');
+        document.getElementById('main-title').textContent = '오답 집중 테스트 🔥';
+        startTestWithData(incorrectWords);
+    }
+
     function shuffleIncorrectNote() {
-        if (incorrectWords.length === 0) return alert("저장된 오답이 없습니다!");
+        if (incorrectWords.length === 0) {
+            showToast('저장된 오답이 없습니다.', 'warning');
+            return;
+        }
         incorrectWords = shuffleArray(incorrectWords);
-        try { localStorage.setItem('incorrectWords', JSON.stringify(incorrectWords)); } catch(e) {}
+        safeSetStorage('incorrectWords', incorrectWords);
         renderIncorrectNote();
+        showToast('오답 순서를 섞었습니다.', 'info');
     }
 
     function restoreIncorrectNoteOrder() {
-        if (incorrectWords.length === 0) return alert("저장된 오답이 없습니다!");
+        if (incorrectWords.length === 0) {
+            showToast('저장된 오답이 없습니다.', 'warning');
+            return;
+        }
         incorrectWords.sort((a, b) => (a.timestamp || 0) - (b.timestamp || 0));
-        try { localStorage.setItem('incorrectWords', JSON.stringify(incorrectWords)); } catch(e) {}
+        safeSetStorage('incorrectWords', incorrectWords);
         renderIncorrectNote();
+        showToast('오답노트를 원래 순서로 복원했습니다.', 'info');
     }
 
-    function startRangeIncorrectTest() {
-        if (incorrectWords.length === 0) return alert("저장된 오답이 없습니다!");
-        
-        const rangeStr = prompt(`시험 볼 오답노트 번호 범위를 입력하세요.\n(예: 1-10) [현재 총 ${incorrectWords.length}개]`, `1-${incorrectWords.length}`);
-        if (!rangeStr) return;
-        
-        const parts = rangeStr.split('-');
-        if (parts.length !== 2) return alert("형식에 맞게 입력해주세요. (예: 1-10)");
-        
-        const start = parseInt(parts[0].trim(), 10);
-        const end = parseInt(parts[1].trim(), 10);
-        
-        if (isNaN(start) || isNaN(end) || start < 1 || end > incorrectWords.length || start > end) {
-            return alert("유효하지 않은 범위입니다. 번호를 다시 확인해주세요.");
+    function openRangeIncorrectModal() {
+        if (incorrectWords.length === 0) {
+            showToast('저장된 오답이 없습니다.', 'warning');
+            return;
         }
-        
-        const targetWords = incorrectWords.slice(start - 1, end);
-        
-        switchView('test');
-        document.getElementById('main-title').innerText = `오답 집중 테스트 🔥 (${start}~${end}번)`;
-        startTestWithData(targetWords, targetWords.length); 
+        const maxLen = incorrectWords.length;
+        openModal({
+            title: '오답 범위 지정 시험',
+            bodyHtml: `
+                <p style="margin: 0 0 12px;">시험 볼 오답노트 번호 범위를 선택하세요. (현재 총 <strong>${maxLen}</strong>개)</p>
+                <div class="range-row">
+                    <div class="form-field" style="flex: 1; margin-bottom: 0;">
+                        <label for="range-start">시작 번호</label>
+                        <input type="number" id="range-start" min="1" max="${maxLen}" value="1">
+                    </div>
+                    <span style="padding-top: 20px; font-weight: 800;">~</span>
+                    <div class="form-field" style="flex: 1; margin-bottom: 0;">
+                        <label for="range-end">끝 번호</label>
+                        <input type="number" id="range-end" min="1" max="${maxLen}" value="${maxLen}">
+                    </div>
+                </div>
+            `,
+            buttons: [
+                { text: '취소', className: 'btn-outline' },
+                {
+                    text: '시험 시작',
+                    className: 'btn-purple',
+                    onClick: () => {
+                        const start = parseInt(document.getElementById('range-start').value, 10);
+                        const end = parseInt(document.getElementById('range-end').value, 10);
+                        if (isNaN(start) || isNaN(end) || start < 1 || end > maxLen || start > end) {
+                            showToast(`1부터 ${maxLen} 사이의 유효한 범위를 입력해주세요.`, 'warning');
+                            return false;
+                        }
+                        const targetWords = incorrectWords.slice(start - 1, end);
+                        switchView('test');
+                        document.getElementById('main-title').textContent = `오답 집중 테스트 🔥 (${start}~${end}번)`;
+                        startTestWithData(targetWords, targetWords.length);
+                        return true;
+                    }
+                }
+            ],
+            onOpen: () => document.getElementById('range-start').select()
+        });
     }
 
     function addNoteToBook(index) {
         const item = incorrectWords[index];
-        const exists = myBookList.some(w => w.word === item.word);
-        if (exists) return alert(`'${item.word}' 은(는) 이미 내 단어장에 보관되어 있습니다.`);
-        
-        myBookList.push({ word: item.word, meanings: item.meanings });
-        localStorage.setItem('userCustomBookStore', JSON.stringify(myBookList));
-        alert(`'${item.word}' 단어를 내 단어장에 추가했습니다!`);
+        if (!item) return;
+        if (myBookList.some(w => w.word.toLowerCase() === item.word.toLowerCase())) {
+            showToast(`'${item.word}' 은(는) 이미 내 단어장에 보관되어 있습니다.`, 'warning');
+            return;
+        }
+        myBookList.push({ word: item.word, meanings: normalizeMeanings(item.meanings) });
+        safeSetStorage('userCustomBookStore', myBookList);
+        updateNavBadges();
+        showToast(`'${item.word}' 단어를 내 단어장에 추가했습니다.`, 'success');
     }
 
     function deleteFromNote(index) {
-        if (confirm(`'${incorrectWords[index].word}' 단어를 오답노트에서 지울까요?`)) {
-            incorrectWords.splice(index, 1);
-            try { localStorage.setItem('incorrectWords', JSON.stringify(incorrectWords)); } catch(e) {}
-            renderIncorrectNote(); 
-        }
-    }
-
-    function renderIncorrectNote() {
-        const tbody = document.getElementById('note-body');
-        tbody.innerHTML = '';
-        if (incorrectWords.length === 0) {
-            tbody.innerHTML = `<tr><td colspan="4" style="padding: 40px; color: #888;">오답노트가 비어있습니다.</td></tr>`;
-            return;
-        }
-        incorrectWords.forEach((q, index) => {
-            const safeMeanings = Array.isArray(q.meanings) ? q.meanings : [q.meanings];
-            const tr = document.createElement('tr');
-            const hideClass = isMeaningHidden ? 'concealed' : ''; 
-            tr.innerHTML = `
-                <td>${index + 1}</td>
-                <td style="font-weight: bold; color: #c0392b; font-size: 16px;">${q.word}</td>
-                <td style="padding: 10px;">
-                    <div class="${hideClass}" style="display:inline-block; padding: 6px 10px; width: 100%; box-sizing: border-box; color: #007bff; font-weight: bold;">${safeMeanings.join(', ')}</div>
-                </td>
-                <td>
-                    <button class="btn-add-book" onclick="addNoteToBook(${index})">➕ 단어장</button>
-                    <button class="btn-delete" style="margin-left: 5px;" onclick="deleteFromNote(${index})">삭제</button>
-                </td>
-            `;
-            tbody.appendChild(tr);
+        const target = incorrectWords[index];
+        if (!target) return;
+        showConfirmModal({
+            title: '오답 삭제',
+            message: `'${target.word}' 단어를 오답노트에서 지울까요?`,
+            confirmText: '삭제',
+            onConfirm: () => {
+                incorrectWords.splice(index, 1);
+                safeSetStorage('incorrectWords', incorrectWords);
+                renderIncorrectNote();
+                showToast(`'${target.word}' 단어를 오답노트에서 삭제했습니다.`, 'info');
+            }
         });
     }
 
     function clearIncorrectNote() {
-        if (confirm("정말로 오답노트를 모두 지우시겠습니까?")) {
-            incorrectWords = [];
-            try { localStorage.removeItem('incorrectWords'); } catch(e) {}
-            renderIncorrectNote();
+        if (incorrectWords.length === 0) {
+            showToast('오답노트가 이미 비어있습니다.', 'info');
+            return;
         }
+        showConfirmModal({
+            title: '오답노트 초기화',
+            message: `저장된 오답 ${incorrectWords.length}개를 모두 삭제할까요?\n이 작업은 되돌릴 수 없습니다.`,
+            confirmText: '모두 삭제',
+            onConfirm: () => {
+                incorrectWords = [];
+                localStorage.removeItem('incorrectWords');
+                renderIncorrectNote();
+                showToast('오답노트를 초기화했습니다.', 'info');
+            }
+        });
     }
 
-    // 레벤슈타인 거리 알고리즘 (글자 차이 계산)
-    function getEditDistance(a, b) {
-        if(a.length === 0) return b.length;
-        if(b.length === 0) return a.length;
-        const matrix = [];
-        for(let i = 0; i <= b.length; i++) matrix[i] = [i];
-        for(let j = 0; j <= a.length; j++) matrix[0][j] = j;
-        for(let i = 1; i <= b.length; i++){
-            for(let j = 1; j <= a.length; j++){
-                if(b.charAt(i-1) == a.charAt(j-1)) matrix[i][j] = matrix[i-1][j-1];
-                else matrix[i][j] = Math.min(matrix[i-1][j-1] + 1, Math.min(matrix[i][j-1] + 1, matrix[i-1][j] + 1));
+    // ---------- Manage View (Paginated & Fast for 14,787+ words) ----------
+    function saveManageList() {
+        safeSetStorage('myManageList', mainManageList);
+    }
+
+    function getFilteredManageEntries() {
+        const kw = manageSearchKeyword.trim().toLowerCase();
+        if (!kw) {
+            return mainManageList.map((item, idx) => ({ item, idx }));
+        }
+        const results = [];
+        for (let i = 0; i < mainManageList.length; i++) {
+            const item = mainManageList[i];
+            const wordMatch = item.word.toLowerCase().includes(kw);
+            const meaningMatch = normalizeMeanings(item.meanings).join(', ').toLowerCase().includes(kw);
+            if (wordMatch || meaningMatch) {
+                results.push({ item, idx: i });
             }
         }
-        return matrix[b.length][a.length];
+        return results;
     }
 
-    // 🌟 수정된 채점 로직 (품사 엄격 구분 및 길이 조건 추가)
-    function isFlexibleMatch(userInput, meanings) {
-        // 공백 및 물결(~, …)만 제거하고 품사 어미(하다, 한 등)는 그대로 유지
-        const userParts = userInput.split(/[,/]+/).map(s => s.trim().replace(/[\s~…]+/g, '')).filter(s => s.length > 0);
-        if (userParts.length === 0) return false;
+    function renderManageTable() {
+        const tbody = document.getElementById('manage-body');
+        tbody.innerHTML = '';
+        document.getElementById('manage-count').textContent = mainManageList.length.toLocaleString();
 
-        return userParts.some(cleanInput => {
-            return meanings.some(meaning => {
-                const cleanMeaning = String(meaning).replace(/[\s~…]+/g, '');
-                
-                // 1. 완전히 일치하는 경우
-                if (cleanMeaning === cleanInput) return true;
-                
-                // 2. 유의어 그룹 내 포함 여부 (품사 어미까지 동일한지 체크)
-                let isSynonymMatch = false;
-                synonymGroups.forEach(group => {
-                    const matchInput = group.find(g => cleanInput.includes(g));
-                    const matchMeaning = group.find(g => cleanMeaning.includes(g));
-                    
-                    // 어근이 유의어 그룹에 속하고, 뒤에 붙은 어미(품사)가 똑같을 때만 인정
-                    if (matchInput && matchMeaning) {
-                        const tailInput = cleanInput.replace(matchInput, '');
-                        const tailMeaning = cleanMeaning.replace(matchMeaning, '');
-                        if (tailInput === tailMeaning) {
-                            isSynonymMatch = true;
-                        }
-                    }
-                });
-                if (isSynonymMatch) return true;
+        const filtered = getFilteredManageEntries();
+        const totalFiltered = filtered.length;
+        const totalPages = Math.max(1, Math.ceil(totalFiltered / MANAGE_PAGE_SIZE));
+        if (manageCurrentPage > totalPages) manageCurrentPage = totalPages;
+        if (manageCurrentPage < 1) manageCurrentPage = 1;
 
-                // 3. 오타 허용 조건 강화: 정답의 길이가 4글자 이상일 때만 거리 1 허용
-                // 예: '방해하다'(4) vs '당해하다'(4) -> 허용 (O)
-                // 예: '이질성'(3) vs '동질성'(3) -> 길이 조건 미달로 허용 안함 (X)
-                if (cleanMeaning.length >= 4 && cleanInput.length >= 4) {
-                    if (getEditDistance(cleanMeaning, cleanInput) <= 1) {
-                        return true;
-                    }
-                }
-                
-                return false;
-            });
+        const startIdx = (manageCurrentPage - 1) * MANAGE_PAGE_SIZE;
+        const pageItems = filtered.slice(startIdx, startIdx + MANAGE_PAGE_SIZE);
+
+        document.getElementById('manage-page-num').textContent = `${manageCurrentPage} / ${totalPages}`;
+        document.getElementById('manage-prev-btn').disabled = manageCurrentPage <= 1;
+        document.getElementById('manage-next-btn').disabled = manageCurrentPage >= totalPages;
+
+        if (totalFiltered === 0) {
+            document.getElementById('manage-page-info').textContent = '검색 결과가 없습니다.';
+            tbody.innerHTML = `<tr><td colspan="4" class="empty-cell">조건에 맞는 단어가 없습니다.</td></tr>`;
+            return;
+        }
+
+        const endNum = Math.min(startIdx + MANAGE_PAGE_SIZE, totalFiltered);
+        document.getElementById('manage-page-info').textContent =
+            manageSearchKeyword.trim()
+                ? `검색 결과 ${totalFiltered.toLocaleString()}개 중 ${startIdx + 1}~${endNum}`
+                : `전체 ${totalFiltered.toLocaleString()}개 중 ${startIdx + 1}~${endNum}`;
+
+        const frag = document.createDocumentFragment();
+        pageItems.forEach(({ item, idx }) => {
+            const safeMeanings = normalizeMeanings(item.meanings);
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+                <td class="col-no">${idx + 1}</td>
+                <td class="word-cell">${escapeHtml(item.word)}</td>
+                <td class="meaning-cell"><div class="meaning-box">${escapeHtml(safeMeanings.join(', '))}</div></td>
+                <td class="action-cell">
+                    <button class="btn btn-warning btn-sm" onclick="editManageWord(${idx})">수정</button>
+                    <button class="btn btn-reset btn-sm" onclick="deleteManageWord(${idx})">삭제</button>
+                </td>
+            `;
+            frag.appendChild(tr);
+        });
+        tbody.appendChild(frag);
+        document.querySelector('#manage-view .table-container').scrollTop = 0;
+    }
+
+    function handleManageSearchInput() {
+        clearTimeout(manageSearchTimer);
+        manageSearchTimer = setTimeout(() => {
+            manageSearchKeyword = document.getElementById('manage-search').value;
+            manageCurrentPage = 1;
+            renderManageTable();
+        }, 120);
+    }
+
+    function changeManagePage(delta) {
+        manageCurrentPage += delta;
+        renderManageTable();
+    }
+
+    function addManageWord() {
+        const wEl = document.getElementById('manage-new-word');
+        const mEl = document.getElementById('manage-new-meanings');
+        const w = wEl.value.trim();
+        const mArr = normalizeMeanings(mEl.value);
+
+        if (!w || mArr.length === 0) {
+            showToast('단어와 뜻을 모두 입력해주세요.', 'warning');
+            return;
+        }
+
+        mainManageList.unshift({ word: w, meanings: mArr, userEdited: true });
+        saveManageList();
+        manageCurrentPage = 1;
+        renderManageTable();
+        wEl.value = '';
+        mEl.value = '';
+        wEl.focus();
+        showToast(`'${w}' 단어를 단어 풀에 추가했습니다.`, 'success');
+    }
+
+    function editManageWord(index) {
+        const item = mainManageList[index];
+        if (!item) return;
+        showEditWordModal({
+            title: '단어 풀 수정',
+            word: item.word,
+            meanings: item.meanings,
+            onSave: (w, m) => {
+                mainManageList[index] = { ...item, word: w, meanings: m, userEdited: true };
+                saveManageList();
+                renderManageTable();
+                showToast(`'${w}' 단어가 수정되었습니다.`, 'success');
+            }
         });
     }
 
-    function gradeTest() {
-        let total = currentQuestions.length;
-
-        currentQuestions.forEach((q, index) => {
-            const inputElement = document.getElementById(`answer-${index}`);
-            const resultElement = document.getElementById(`result-${index}`);
-            let safeMeanings = Array.isArray(q.meanings) ? q.meanings : [q.meanings];
-            if (typeof defaultWords !== 'undefined' && defaultWords.length > 0) {
-                const f = defaultWords.find(w => w.word.toLowerCase() === q.word.toLowerCase());
-                if (f && f.meanings && f.meanings.length > 0) {
-                    safeMeanings = f.meanings;
-                    q.meanings = f.meanings;
-                }
-            }
-
-            inputElement.readOnly = false;
-            inputElement.disabled = false;
-            inputElement.style.pointerEvents = 'auto';
-
-            if (isFlexibleMatch(inputElement.value, safeMeanings)) {
-                resultElement.textContent = "⭕ 정답";
-                resultElement.className = "result-text correct";
-                inputElement.classList.add('is-correct'); 
-            } else {
-                resultElement.innerHTML = `❌ 오답 (정답: <span style="color: #007bff;">${safeMeanings.join(', ')}</span>)`;
-                resultElement.className = "result-text incorrect"; 
-                
-                if (!incorrectWords.some(n => n.word === q.word)) {
-                    incorrectWords.push({ word: q.word, meanings: safeMeanings, timestamp: Date.now() });
-                }
+    function deleteManageWord(index) {
+        const target = mainManageList[index];
+        if (!target) return;
+        showConfirmModal({
+            title: '단어 삭제',
+            message: `'${target.word}' 단어를 전체 단어 풀에서 삭제할까요?`,
+            confirmText: '삭제',
+            onConfirm: () => {
+                mainManageList.splice(index, 1);
+                saveManageList();
+                renderManageTable();
+                showToast(`'${target.word}' 단어를 삭제했습니다.`, 'info');
             }
         });
-        
-        try { localStorage.setItem('incorrectWords', JSON.stringify(incorrectWords)); } catch(e) {}
-        
-        let finalScore = 0;
-        currentQuestions.forEach((q, index) => {
-            const inputElement = document.getElementById(`answer-${index}`);
-            if (inputElement.classList.contains('is-correct')) {
-                finalScore++;
-            }
-        });
-
-        document.getElementById('score-board').innerText = `결과: ${finalScore} / ${total} 점`;
-        document.querySelector('#test-view .table-container').scrollTop = 0;
-        
-        saveStudyHistory(currentQuestions);
     }
 
+    // ---------- History View ----------
     function saveStudyHistory(questions) {
         const d = new Date();
-        const year = d.getFullYear();
-        const month = String(d.getMonth() + 1).padStart(2, '0');
-        const day = String(d.getDate()).padStart(2, '0');
-        const today = `${year}-${month}-${day}`;
-        
+        const today = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
         if (!studyHistory[today]) studyHistory[today] = [];
-        
+
         questions.forEach(q => {
             const exists = studyHistory[today].some(item => item.word === q.word);
             if (!exists) {
-                studyHistory[today].push({ word: q.word, meanings: q.meanings });
+                studyHistory[today].push({
+                    word: q.word,
+                    meanings: normalizeMeanings(q.meanings),
+                    userEdited: !!q.userEdited
+                });
             }
         });
-        
-        try { localStorage.setItem('studyHistory', JSON.stringify(studyHistory)); } catch(e) {}
+
+        safeSetStorage('studyHistory', studyHistory);
     }
 
     function renderHistoryView() {
         const datesList = document.getElementById('history-dates-list');
         const wordsBody = document.getElementById('history-words-body');
         datesList.innerHTML = '';
-        wordsBody.innerHTML = '<tr><td colspan="3" style="padding: 40px; color: #888;">날짜를 선택하세요.</td></tr>';
 
         const dates = Object.keys(studyHistory).sort((a, b) => b.localeCompare(a));
         if (dates.length === 0) {
-            datesList.innerHTML = '<div style="text-align: center; color: #888; padding: 20px 0;">기록이 없습니다.</div>';
+            selectedHistoryDate = null;
+            datesList.innerHTML = '<div style="text-align: center; color: var(--text-muted); padding: 20px 8px; font-size: 13.5px;">기록이 없습니다.</div>';
+            wordsBody.innerHTML = '<tr><td colspan="4" class="empty-cell">아직 저장된 학습 기록이 없습니다. 시험을 보고 채점하면 날짜별로 자동 기록됩니다.</td></tr>';
             return;
         }
 
-        dates.forEach((date, index) => {
-            const div = document.createElement('div');
-            div.innerText = date;
-            div.style.padding = '10px';
-            div.style.cursor = 'pointer';
-            div.style.borderRadius = '5px';
-            div.style.textAlign = 'center';
-            div.style.backgroundColor = index === 0 ? '#16a085' : '#ecf0f1';
-            div.style.color = index === 0 ? 'white' : '#333';
-            div.style.fontWeight = index === 0 ? 'bold' : 'normal';
-            div.onclick = () => {
-                Array.from(datesList.children).forEach(child => {
-                    child.style.backgroundColor = '#ecf0f1';
-                    child.style.color = '#333';
-                    child.style.fontWeight = 'normal';
-                });
-                div.style.backgroundColor = '#16a085';
-                div.style.color = 'white';
-                div.style.fontWeight = 'bold';
+        if (!selectedHistoryDate || !studyHistory[selectedHistoryDate]) {
+            selectedHistoryDate = dates[0];
+        }
+
+        const frag = document.createDocumentFragment();
+        dates.forEach(date => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = `history-date-btn ${date === selectedHistoryDate ? 'active' : ''}`;
+            const count = Array.isArray(studyHistory[date]) ? studyHistory[date].length : 0;
+            btn.innerHTML = `<span>${escapeHtml(date)}</span><span class="history-date-count">${count}</span>`;
+            btn.onclick = () => {
+                selectedHistoryDate = date;
+                datesList.querySelectorAll('.history-date-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
                 renderHistoryWords(date);
             };
-            datesList.appendChild(div);
+            frag.appendChild(btn);
         });
-
-        if (dates.length > 0) {
-            renderHistoryWords(dates[0]);
-        }
+        datesList.appendChild(frag);
+        renderHistoryWords(selectedHistoryDate);
     }
 
     function renderHistoryWords(date) {
         const tbody = document.getElementById('history-words-body');
         tbody.innerHTML = '';
         const words = studyHistory[date] || [];
-        
-        if (words.length === 0) {
-            tbody.innerHTML = `<tr><td colspan="4" style="padding: 40px; color: #888;">이 날짜에는 학습 기록이 없습니다.</td></tr>`;
-            return;
-        }
-        
+
         const selectAllCheckbox = document.getElementById('history-select-all');
         if (selectAllCheckbox) selectAllCheckbox.checked = false;
 
-        const hideClass = isMeaningHidden ? 'concealed' : ''; 
+        if (words.length === 0) {
+            tbody.innerHTML = `<tr><td colspan="4" class="empty-cell">이 날짜에는 학습 기록이 없습니다.</td></tr>`;
+            return;
+        }
+
+        const hideClass = isMeaningHidden ? 'concealed' : '';
+        const frag = document.createDocumentFragment();
         words.forEach((item, index) => {
-            const safeMeanings = Array.isArray(item.meanings) ? item.meanings : [item.meanings];
+            const safeMeanings = normalizeMeanings(item.meanings);
             const tr = document.createElement('tr');
             tr.innerHTML = `
-                <td><input type="checkbox" class="history-checkbox" data-index="${index}" data-date="${date}" style="cursor:pointer; transform: scale(1.2);"></td>
-                <td>${index + 1}</td>
-                <td style="font-weight: bold; color: #2c3e50; font-size: 15px;">${item.word}</td>
-                <td style="padding: 10px; text-align: left;">
-                    <div class="${hideClass}" style="display:inline-block; padding: 6px 10px; width: 100%; box-sizing: border-box; color: #007bff; font-weight: bold; word-break: keep-all; overflow-wrap: break-word;">${safeMeanings.join(', ')}</div>
+                <td class="col-check"><input type="checkbox" class="history-checkbox" data-index="${index}" data-date="${escapeHtml(date)}" style="cursor:pointer; transform: scale(1.15);"></td>
+                <td class="col-no">${index + 1}</td>
+                <td class="word-cell">${escapeHtml(item.word)}</td>
+                <td class="meaning-cell">
+                    <div class="meaning-box ${hideClass}" onclick="toggleReveal(this)">${escapeHtml(safeMeanings.join(', '))}</div>
                 </td>
             `;
-            tbody.appendChild(tr);
+            frag.appendChild(tr);
         });
+        tbody.appendChild(frag);
+        document.querySelector('#history-view .table-container').scrollTop = 0;
     }
 
     function toggleAllHistory(checkbox) {
-        const checkboxes = document.querySelectorAll('.history-checkbox');
-        checkboxes.forEach(cb => cb.checked = checkbox.checked);
+        document.querySelectorAll('.history-checkbox').forEach(cb => {
+            cb.checked = checkbox.checked;
+        });
     }
 
     function startHistoryRetest() {
         const checkboxes = document.querySelectorAll('.history-checkbox:checked');
         if (checkboxes.length === 0) {
-            return alert("재시험 볼 단어를 선택해주세요.");
+            showToast('재시험 볼 단어를 먼저 선택해주세요.', 'warning');
+            return;
         }
-        
+
         const selectedWords = [];
         checkboxes.forEach(cb => {
             const date = cb.getAttribute('data-date');
@@ -981,18 +2432,280 @@
                 selectedWords.push(studyHistory[date][index]);
             }
         });
-        
+
         switchView('test');
-        document.getElementById('main-title').innerText = '학습 기록 재시험 🔥';
+        document.getElementById('main-title').textContent = `학습 기록 재시험 🔥 (${selectedWords.length}단어)`;
         startTestWithData(selectedWords, selectedWords.length);
     }
 
     function clearHistory() {
-        if (confirm("전체 학습 기록을 정말로 초기화하시겠습니까? (이 작업은 되돌릴 수 없습니다)")) {
-            studyHistory = {};
-            try { localStorage.removeItem('studyHistory'); } catch(e) {}
-            renderHistoryView();
+        if (Object.keys(studyHistory).length === 0) {
+            showToast('학습 기록이 이미 비어있습니다.', 'info');
+            return;
         }
+        showConfirmModal({
+            title: '학습 기록 초기화',
+            message: '전체 날짜별 학습 기록을 모두 삭제할까요?\n이 작업은 되돌릴 수 없습니다.',
+            confirmText: '모두 삭제',
+            onConfirm: () => {
+                studyHistory = {};
+                selectedHistoryDate = null;
+                localStorage.removeItem('studyHistory');
+                renderHistoryView();
+                showToast('학습 기록을 초기화했습니다.', 'info');
+            }
+        });
+    }
+
+    // ---------- JSON Backup, Restore & Deck Import ----------
+    function openBackupModal() {
+        const historyDays = Object.keys(studyHistory).length;
+        const customCount = mainManageList.filter(w => w.userEdited).length;
+
+        openModal({
+            title: '💾 데이터 백업 · 복원 · 단어 덱',
+            bodyHtml: `
+                <div class="backup-stats">
+                    <div class="backup-stat-card">
+                        <div class="backup-stat-label">내 단어장</div>
+                        <div class="backup-stat-value">${myBookList.length.toLocaleString()}개</div>
+                    </div>
+                    <div class="backup-stat-card">
+                        <div class="backup-stat-label">오답 노트</div>
+                        <div class="backup-stat-value">${incorrectWords.length.toLocaleString()}개</div>
+                    </div>
+                    <div class="backup-stat-card">
+                        <div class="backup-stat-label">학습 기록</div>
+                        <div class="backup-stat-value">${historyDays.toLocaleString()}일</div>
+                    </div>
+                    <div class="backup-stat-card">
+                        <div class="backup-stat-label">직접 수정/추가 단어</div>
+                        <div class="backup-stat-value">${customCount.toLocaleString()}개</div>
+                    </div>
+                </div>
+
+                <div class="backup-section" style="border-top: none; padding-top: 0; margin-top: 0;">
+                    <h4>1. 내 데이터 JSON 백업</h4>
+                    <p>브라우저 기록 삭제 시 데이터 유실을 막기 위해 내 단어장·오답노트·학습기록·수정 단어를 파일로 저장합니다.</p>
+                    <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                        <button type="button" class="btn btn-retest btn-sm" onclick="exportFullBackupJson()">⬇️ 전체 백업 다운로드</button>
+                        <button type="button" class="btn btn-outline btn-sm" onclick="exportMyBookDeckJson()">📖 내 단어장 덱 내보내기</button>
+                    </div>
+                </div>
+
+                <div class="backup-section">
+                    <h4>2. 백업 파일 복원 / 단어 덱 JSON 불러오기</h4>
+                    <p>전체 백업 JSON 또는 <code>[{"word": "...", "meanings": ["..."]}]</code> 형식의 단어 덱 파일을 불러올 수 있습니다.</p>
+                    <div class="radio-row">
+                        <label><input type="radio" name="import-mode" value="merge" checked> 기존 데이터에 병합 (추천)</label>
+                        <label><input type="radio" name="import-mode" value="overwrite"> 덮어쓰기</label>
+                    </div>
+                    <div class="radio-row" style="margin-bottom: 12px;">
+                        <label style="font-size: 12.5px; color: var(--text-muted);">단어 덱 파일일 경우 저장 위치:</label>
+                        <select id="deck-import-target" style="padding: 4px 8px; border-radius: 6px; border: 1px solid var(--border-strong); font-size: 13px;">
+                            <option value="book">내 단어장</option>
+                            <option value="manage">전체 단어 풀</option>
+                        </select>
+                    </div>
+                    <button type="button" class="btn btn-submit btn-sm" onclick="triggerJsonFileImport()">📂 JSON 파일 선택하기</button>
+                </div>
+            `,
+            buttons: [
+                { text: '닫기', className: 'btn-outline' }
+            ]
+        });
+    }
+
+    function downloadJsonFile(data, filename) {
+        const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    function getTodayStamp() {
+        const d = new Date();
+        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+
+    function exportFullBackupJson() {
+        const customWords = mainManageList.filter(w => w.userEdited);
+        const payload = {
+            app: 'DailyWordTest',
+            schemaVersion: 1,
+            exportedAt: new Date().toISOString(),
+            myBookList,
+            incorrectWords,
+            studyHistory,
+            customWords
+        };
+        downloadJsonFile(payload, `daily-word-test-backup-${getTodayStamp()}.json`);
+        showToast('전체 학습 데이터를 JSON 파일로 저장했습니다.', 'success');
+    }
+
+    function exportMyBookDeckJson() {
+        if (myBookList.length === 0) {
+            showToast('내 단어장에 내보낼 단어가 없습니다.', 'warning');
+            return;
+        }
+        const deck = myBookList.map(w => ({ word: w.word, meanings: normalizeMeanings(w.meanings) }));
+        downloadJsonFile(deck, `my-word-deck-${getTodayStamp()}.json`);
+        showToast(`내 단어장 덱(${deck.length}단어)을 내보냈습니다.`, 'success');
+    }
+
+    function triggerJsonFileImport() {
+        const input = document.getElementById('json-file-input');
+        input.value = '';
+        input.onchange = handleJsonFileSelected;
+        input.click();
+    }
+
+    function handleJsonFileSelected(event) {
+        const file = event.target.files && event.target.files[0];
+        if (!file) return;
+
+        const modeEl = document.querySelector('input[name="import-mode"]:checked');
+        const mode = modeEl ? modeEl.value : 'merge';
+        const deckTargetEl = document.getElementById('deck-import-target');
+        const deckTarget = deckTargetEl ? deckTargetEl.value : 'book';
+
+        const reader = new FileReader();
+        reader.onload = (e) => {
+            try {
+                const parsed = JSON.parse(e.target.result);
+
+                // Case 1: Standalone Word Deck Array: [{ word, meanings }]
+                if (Array.isArray(parsed)) {
+                    const validWords = parsed
+                        .filter(item => item && typeof item.word === 'string' && item.word.trim())
+                        .map(item => ({
+                            word: item.word.trim(),
+                            meanings: normalizeMeanings(item.meanings || item.meaning),
+                            userEdited: true
+                        }))
+                        .filter(item => item.meanings.length > 0);
+
+                    if (validWords.length === 0) {
+                        showToast('유효한 단어 데이터가 없는 JSON 파일입니다.', 'error');
+                        return;
+                    }
+
+                    if (deckTarget === 'book') {
+                        if (mode === 'overwrite') {
+                            myBookList = validWords;
+                        } else {
+                            const existing = new Set(myBookList.map(w => w.word.toLowerCase()));
+                            validWords.forEach(w => {
+                                if (!existing.has(w.word.toLowerCase())) {
+                                    myBookList.push(w);
+                                    existing.add(w.word.toLowerCase());
+                                }
+                            });
+                        }
+                        safeSetStorage('userCustomBookStore', myBookList);
+                        updateNavBadges();
+                        if (currentView === 'book') renderBookTable();
+                        closeModal();
+                        showToast(`단어 덱 ${validWords.length.toLocaleString()}개를 내 단어장에 불러왔습니다.`, 'success');
+                    } else {
+                        if (mode === 'overwrite') {
+                            mainManageList = validWords;
+                        } else {
+                            const existing = new Set(mainManageList.map(w => w.word.toLowerCase()));
+                            const toAdd = validWords.filter(w => !existing.has(w.word.toLowerCase()));
+                            mainManageList = [...toAdd, ...mainManageList];
+                        }
+                        saveManageList();
+                        if (currentView === 'manage') renderManageTable();
+                        closeModal();
+                        showToast(`단어 덱 ${validWords.length.toLocaleString()}개를 단어 풀에 반영했습니다.`, 'success');
+                    }
+                    return;
+                }
+
+                // Case 2: Full Backup Object
+                if (parsed && typeof parsed === 'object' && (parsed.myBookList || parsed.incorrectWords || parsed.studyHistory || parsed.customWords)) {
+                    const incomingBook = Array.isArray(parsed.myBookList) ? parsed.myBookList : [];
+                    const incomingNotes = Array.isArray(parsed.incorrectWords) ? parsed.incorrectWords : [];
+                    const incomingHistory = (parsed.studyHistory && typeof parsed.studyHistory === 'object') ? parsed.studyHistory : {};
+                    const incomingCustom = Array.isArray(parsed.customWords) ? parsed.customWords : [];
+
+                    if (mode === 'overwrite') {
+                        myBookList = incomingBook.map(w => ({ ...w, meanings: normalizeMeanings(w.meanings) }));
+                        incorrectWords = incomingNotes.map((w, idx) => ({ ...w, meanings: normalizeMeanings(w.meanings), timestamp: w.timestamp || (Date.now() + idx) }));
+                        studyHistory = incomingHistory;
+                    } else {
+                        const bookSet = new Set(myBookList.map(w => w.word.toLowerCase()));
+                        incomingBook.forEach(w => {
+                            if (w && w.word && !bookSet.has(w.word.toLowerCase())) {
+                                myBookList.push({ ...w, meanings: normalizeMeanings(w.meanings) });
+                                bookSet.add(w.word.toLowerCase());
+                            }
+                        });
+
+                        const noteSet = new Set(incorrectWords.map(w => w.word.toLowerCase()));
+                        incomingNotes.forEach((w, idx) => {
+                            if (w && w.word && !noteSet.has(w.word.toLowerCase())) {
+                                incorrectWords.push({ ...w, meanings: normalizeMeanings(w.meanings), timestamp: w.timestamp || (Date.now() + idx) });
+                                noteSet.add(w.word.toLowerCase());
+                            }
+                        });
+
+                        Object.keys(incomingHistory).forEach(date => {
+                            if (!Array.isArray(incomingHistory[date])) return;
+                            if (!studyHistory[date]) studyHistory[date] = [];
+                            const daySet = new Set(studyHistory[date].map(w => w.word.toLowerCase()));
+                            incomingHistory[date].forEach(w => {
+                                if (w && w.word && !daySet.has(w.word.toLowerCase())) {
+                                    studyHistory[date].push({ word: w.word, meanings: normalizeMeanings(w.meanings), userEdited: !!w.userEdited });
+                                    daySet.add(w.word.toLowerCase());
+                                }
+                            });
+                        });
+                    }
+
+                    // Merge custom edited/added words into mainManageList
+                    if (incomingCustom.length > 0) {
+                        const manageMap = new Map(mainManageList.map((w, i) => [w.word.toLowerCase(), i]));
+                        incomingCustom.forEach(cw => {
+                            if (!cw || !cw.word) return;
+                            const clean = { word: cw.word.trim(), meanings: normalizeMeanings(cw.meanings), userEdited: true };
+                            const idx = manageMap.get(clean.word.toLowerCase());
+                            if (idx !== undefined) {
+                                mainManageList[idx] = { ...mainManageList[idx], ...clean };
+                            } else {
+                                mainManageList.unshift(clean);
+                            }
+                        });
+                        saveManageList();
+                    }
+
+                    safeSetStorage('userCustomBookStore', myBookList);
+                    safeSetStorage('incorrectWords', incorrectWords);
+                    safeSetStorage('studyHistory', studyHistory);
+                    updateNavBadges();
+
+                    if (currentView === 'book') renderBookTable();
+                    if (currentView === 'note') renderIncorrectNote();
+                    if (currentView === 'manage') renderManageTable();
+                    if (currentView === 'history') renderHistoryView();
+
+                    closeModal();
+                    showToast(`백업 데이터를 성공적으로 ${mode === 'overwrite' ? '복원(덮어쓰기)' : '병합'}했습니다.`, 'success');
+                    return;
+                }
+
+                showToast('지원하지 않는 JSON 형식입니다.', 'error');
+            } catch (err) {
+                showToast('JSON 파일을 읽는 중 오류가 발생했습니다.', 'error');
+            }
+        };
+        reader.readAsText(file, 'utf-8');
     }
 </script>
 
