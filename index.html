@@ -1691,7 +1691,7 @@
                 <td class="word-cell" oncontextmenu="openTestWordEdit(event, ${index})" title="우클릭 또는 연필 버튼으로 수정">
                     <div class="word-cell-inner">
                         <span id="test-word-${index}">${escapeHtml(q.word)}</span>
-                        <button type="button" class="inline-edit-trigger" onclick="openTestWordEdit(event, ${index})" title="단어 및 뜻 수정" aria-label="단어 수정">✏️</button>
+                        <button type="button" class="inline-edit-trigger" tabindex="-1" onclick="openTestWordEdit(event, ${index})" title="단어 및 뜻 수정" aria-label="단어 수정">✏️</button>
                     </div>
                 </td>
                 <td>
