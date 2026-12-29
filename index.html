@@ -456,13 +456,74 @@
             color: var(--text-main);
         }
 
-        .dict-ko-meaning {
-            font-size: 14px;
-            font-weight: 700;
-            color: var(--primary);
-            margin-bottom: 8px;
+        .dict-section-label {
+            font-size: 11px;
+            font-weight: 800;
+            color: var(--text-muted);
+            letter-spacing: 0.02em;
+            margin-bottom: 5px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 6px;
+        }
+
+        .dict-ko-section {
+            margin-bottom: 10px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .dict-ko-list {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+            font-size: 13px;
+            color: var(--text-main);
             line-height: 1.45;
             word-break: keep-all;
+        }
+
+        .dict-ko-item {
+            display: flex;
+            gap: 6px;
+            align-items: flex-start;
+        }
+
+        .dict-ko-pos {
+            display: inline-block;
+            flex-shrink: 0;
+            background: #eff6ff;
+            color: var(--primary);
+            border: 1px solid #bfdbfe;
+            border-radius: 5px;
+            padding: 1px 6px;
+            font-size: 11px;
+            font-weight: 800;
+        }
+
+        .dict-my-meaning {
+            background: #f8fafc;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 6px 9px;
+            margin-bottom: 10px;
+            font-size: 12.5px;
+            color: var(--text-sub);
+            line-height: 1.45;
+            word-break: keep-all;
+        }
+
+        .dict-my-badge {
+            display: inline-block;
+            background: #e2e8f0;
+            color: #334155;
+            border-radius: 4px;
+            padding: 1px 5px;
+            font-size: 10.5px;
+            font-weight: 800;
+            margin-right: 6px;
+            vertical-align: middle;
         }
 
         .dict-en-list {
@@ -1497,24 +1558,225 @@
         localStorage.setItem('words_clean_build_v20261120_v9', 'DONE');
     }
 
-    const DATA_VERSION = '20261120-master-standard-v9';
+    const DATA_VERSION = '20261229-proper-noun-clean-v10';
     const MANAGE_PAGE_SIZE = 100;
 
     const synonymGroups = [
-        ["중지", "중단", "정지", "그만", "멈춤", "끝내"],
-        ["명백", "명확", "분명", "확실", "뚜렷", "해명"],
-        ["감소", "하락", "축소", "줄어", "감퇴", "쇠퇴"],
-        ["증가", "상승", "확대", "늘어", "오름", "급증"],
+        // 사람 · 학교 · 관계
+        ["신입생", "새내기", "1학년", "1학년생", "초년생"],
+        ["2학년", "2학년생"],
+        ["3학년", "3학년생"],
+        ["4학년", "4학년생"],
+        ["졸업생", "동문"],
+        ["상사", "상관", "상급자", "윗사람"],
+        ["부하", "하급자", "아랫사람"],
+        ["동료", "동업자", "직장동료"],
+        ["고객", "손님", "소비자", "의뢰인"],
+        ["주민", "거주민", "시민", "입주민"],
+        ["어린이", "아이", "아동", "유아"],
+        ["청년", "젊은이", "청소년", "청춘"],
+        ["노인", "고령자", "어르신", "연장자"],
+        ["적", "적수", "경쟁자", "라이벌", "상대방"],
+        ["친구", "벗", "지인"],
+        ["전문가", "숙련가", "달인"],
+        ["초보자", "초심자", "입문자", "신참"],
+        ["작가", "저자", "필자"],
+        ["기자", "언론인", "취재기자"],
+        ["의사", "의료진", "전문의"],
+        ["범죄자", "범인", "죄인", "가해자"],
+        ["피해자", "희생자"],
+        ["목격자", "증인"],
+        ["후계자", "계승자", "후임자"],
+        ["선구자", "개척자", "선도자"],
+
+        // 핵심 동사 (한자어·고유어 교차 허용)
+        ["미루", "연기", "늦추", "지체", "유예"],
+        ["중지", "중단", "정지", "그만두", "그만", "멈추", "멈춤", "끝내"],
+        ["시작", "개시", "착수", "비롯"],
+        ["취소", "무효화", "철회", "백지화"],
+        ["구입", "구매", "매입", "사"],
+        ["판매", "매각", "팔"],
+        ["획득", "습득", "취득", "얻", "따내"],
+        ["제공", "공급", "부여", "수여", "지급", "주"],
+        ["돕", "도움", "지원", "보조", "조력", "원조", "거들"],
+        ["거절", "거부", "물리치", "퇴짜"],
+        ["수용", "수락", "받아들이", "승낙"],
+        ["허용", "허락", "허가", "승인", "인가"],
+        ["금지", "금하다", "불허", "차단"],
         ["버리", "포기", "단념", "저버리", "유기"],
+        ["증가", "상승", "확대", "늘어나", "늘리", "늘어", "오르", "오름", "급증"],
+        ["감소", "하락", "축소", "줄어들", "줄이", "줄어", "감퇴", "쇠퇴", "저하"],
+        ["요약", "축약", "단축", "간추리", "생략", "압축"],
+        ["비난", "혹평", "헐뜯", "책망", "힐난", "꾸짖", "질타"],
+        ["칭찬", "찬사", "찬양", "극찬", "격찬", "칭송"],
+        ["완화", "경감", "누그러", "진정", "덜어"],
         ["혐오", "미워", "싫어", "증오", "역겹", "경멸"],
-        ["제공", "주다", "부여", "수여", "공급", "지급"],
-        ["요약", "단축", "줄이", "생략", "축약"],
-        ["비난", "혹평", "헐뜯", "책망", "힐난"],
-        ["이별", "작별", "고별", "헤어짐"],
+        ["숨기", "감추", "은폐", "은닉"],
+        ["드러내", "폭로", "밝히", "노출", "공개"],
+        ["발견", "찾아내", "알아내"],
+        ["발명", "고안", "창안"],
+        ["예측", "예상", "예견", "전망"],
+        ["추정", "추측", "짐작", "어림"],
+        ["유지", "보존", "지속", "간직"],
+        ["보호", "방어", "수호", "지키"],
+        ["파괴", "훼손", "붕괴", "부수", "무너뜨리"],
+        ["해결", "해소", "풀", "타개"],
+        ["변화", "변동", "전환", "바뀌", "바꾸", "변경"],
+        ["발전", "진보", "성장", "향상", "개선"],
+        ["요구", "요청", "촉구", "청구"],
+        ["제안", "권유", "제시", "건의"],
+        ["증명", "입증", "실증"],
+        ["인정", "시인", "수긍"],
+        ["부인", "부정"],
+        ["무시", "간과", "묵살", "외면"],
+        ["집중", "몰두", "전념"],
+        ["포함", "함유", "내포", "담"],
+        ["제외", "배제", "빼"],
+        ["연결", "결합", "연계", "잇"],
+        ["분리", "구분", "구별", "나누", "가르"],
+        ["참석", "참가", "참여", "출석"],
+        ["방해", "저해", "훼방", "가로막"],
+        ["설득", "납득"],
+        ["강요", "강제", "억지로"],
+        ["위협", "협박"],
+        ["속이", "기만", "사기"],
+        ["사용", "이용", "활용", "쓰"],
+        ["만들", "제작", "창조", "생산", "생성"],
+        ["이해", "파악", "알아듣"],
+        ["설명", "해명", "해설", "풀이"],
+        ["조사", "연구", "탐구", "검토"],
+        ["관찰", "주시", "살펴보"],
+        ["기억", "암기", "회상", "떠올리"],
+        ["잊", "망각", "까먹"],
+        ["믿", "신뢰", "신임"],
+        ["의심", "회의", "미심쩍"],
+        ["걱정", "염려", "우려", "근심"],
+        ["기대", "희망", "열망", "바라"],
+        ["존경", "존중", "우러르"],
+        ["동정", "연민"],
+        ["이별", "작별", "고별", "헤어짐", "헤어지"],
         ["당파", "분파", "당쟁", "파벌"],
-        ["반항", "반역", "거역"],
-        ["칭찬", "찬사", "찬양", "극찬", "격찬"],
-        ["완화", "경감", "누그러", "진정"]
+        ["반항", "반역", "거역", "저항"],
+        ["실행", "이행", "수행", "집행", "실시"],
+        ["달성", "성취", "이루", "해내"],
+        ["확보", "장악", "차지"],
+        ["대체", "대신", "교체"],
+        ["복구", "회복", "복원", "되살리"],
+        ["축적", "누적", "쌓", "모으"],
+        ["분배", "배분", "나누어주"],
+        ["확산", "전파", "퍼지", "퍼뜨리"],
+        ["적응", "순응"],
+        ["수정", "교정", "고치", "정정"],
+        ["강화", "증강", "보강"],
+        ["약화", "떨어뜨리"],
+        ["촉진", "장려", "부추기", "가속"],
+        ["억제", "억누르", "제지", "제한"],
+        ["유발", "초래", "야기", "일으키"],
+        ["도착", "도달", "이르"],
+        ["출발", "떠나"],
+        ["기다리", "대기"],
+        ["설립", "창립", "세우"],
+        ["폐지", "철폐", "없애"],
+        ["고용", "채용", "뽑"],
+        ["해고", "파면", "면직"],
+
+        // 핵심 형용사 · 부사
+        ["명백", "명확", "분명", "확실", "뚜렷"],
+        ["모호", "애매", "애매모호", "불분명", "희미"],
+        ["정확", "정밀", "엄밀", "올바르"],
+        ["거대", "막대", "엄청나", "방대", "굉장", "큰", "크"],
+        ["미세", "극소", "아주작", "자그마", "사소", "미미"],
+        ["빠르", "빠른", "신속", "급속", "재빠르"],
+        ["느리", "느린", "완만", "더디", "천천히"],
+        ["점진", "점차", "서서히", "조금씩"],
+        ["갑작", "갑작스", "돌연", "급작", "갑자기", "불현듯"],
+        ["자주", "빈번", "잦", "흔히"],
+        ["드문", "드물", "희귀", "진귀"],
+        ["흔하", "흔한", "일반", "보통", "보편", "일상"],
+        ["특별", "특이", "독특", "고유", "별다르"],
+        ["비슷", "유사", "흡사", "닮"],
+        ["다르", "다른", "상이", "별개"],
+        ["같", "동일", "일치"],
+        ["풍부", "넉넉", "윤택"],
+        ["충분", "넉넉", "흡족"],
+        ["부족", "결핍", "모자라", "불충분", "빈약", "궁핍"],
+        ["적절", "적당", "알맞", "적합", "타당"],
+        ["중요", "핵심", "중대", "주요", "긴요"],
+        ["필요", "필수", "불가결"],
+        ["위험", "위태", "해롭"],
+        ["안전", "무사", "안심"],
+        ["고대", "아주오래", "태고", "옛날"],
+        ["현대", "최신", "근대", "요즘"],
+        ["기쁘", "기쁜", "즐겁", "즐거운", "행복", "유쾌"],
+        ["슬프", "슬픈", "우울", "비통", "서글프"],
+        ["화나", "화난", "분노", "격분", "성난"],
+        ["두렵", "두려운", "무섭", "무서운"],
+        ["가난", "빈곤", "궁핍"],
+        ["부유", "부자", "풍족", "유복"],
+        ["정직", "솔직", "진실"],
+        ["거짓", "허위", "가짜", "위조"],
+        ["현명", "지혜", "슬기"],
+        ["어리석", "바보", "우둔", "멍청"],
+        ["게으르", "게으른", "나태", "태만"],
+        ["부지런", "근면", "성실"],
+        ["용감", "대담", "용맹"],
+        ["겁많", "소심", "비겁"],
+        ["친절", "상냥", "다정", "호의"],
+        ["무례", "버릇없", "불손"],
+        ["깨끗", "청결", "말끔", "순수"],
+        ["더럽", "더러운", "불결", "지저분"],
+        ["단단", "딱딱", "견고", "튼튼", "굳건"],
+        ["부드럽", "부드러운", "온화", "연하"],
+        ["날카롭", "날카로운", "예리", "첨예"],
+        ["넓", "광범위", "광대"],
+        ["좁", "협소", "편협"],
+        ["깊", "심오"],
+        ["얕", "피상"],
+        ["강하", "강한", "강력", "강인"],
+        ["약하", "약한", "취약", "허약", "나약"],
+        ["영구", "영원", "영속", "끊임없"],
+        ["일시", "임시", "잠깐", "잠시", "단기"],
+        ["즉시", "당장", "곧바로", "즉각"],
+        ["항상", "늘", "언제나", "끊임없이"],
+        ["가끔", "때때로", "간혹", "종종"],
+        ["대략", "약", "대충", "거의"],
+
+        // 핵심 명사
+        ["원인", "이유", "까닭"],
+        ["결과", "성과", "결말"],
+        ["목적", "목표", "취지"],
+        ["방법", "수단", "방식", "방도"],
+        ["영향", "효과", "파급"],
+        ["문제", "과제", "쟁점", "난제"],
+        ["기회", "계기", "찬스"],
+        ["장점", "강점", "이점", "미덕"],
+        ["단점", "약점", "결점", "결함"],
+        ["특징", "특성", "특질", "속성"],
+        ["환경", "주변", "여건"],
+        ["상황", "처지", "형편", "정황"],
+        ["증거", "증빙", "단서"],
+        ["비밀", "기밀", "비결"],
+        ["규칙", "규정", "규범", "법칙"],
+        ["권리", "권한", "자격"],
+        ["의무", "책임", "책무"],
+        ["이익", "이득", "수익", "혜택"],
+        ["손실", "손해", "피해", "타격"],
+        ["비용", "경비", "대가"],
+        ["가치", "값어치", "의의"],
+        ["능력", "역량", "실력", "재능"],
+        ["노력", "수고", "애씀"],
+        ["성공", "성취", "달성"],
+        ["실패", "좌절", "패배"],
+        ["갈등", "충돌", "마찰", "불화"],
+        ["협력", "협동", "협조", "협업"],
+        ["경쟁", "경합", "대결"],
+        ["평화", "화평", "평온"],
+        ["전쟁", "전투", "교전"],
+        ["자유", "해방"],
+        ["정의", "공정", "공평"],
+        ["차별", "편견", "불공정"],
+        ["전통", "관습", "관례", "풍습"],
+        ["혁명", "혁신", "변혁"]
     ];
 
     let currentView = 'test';
@@ -2110,15 +2372,70 @@
         return text;
     }
 
+    function stripLeadingParticle(text) {
+        return text.replace(/^(?:을|를|에|에게|의|와|과|로|으로|보다)(?=[가-힣]{2,})/, '');
+    }
+
+    function extractKoreanStem(text) {
+        if (!text) return { stem: '', voice: 'neutral' };
+        let s = stripLeadingParticle(text);
+
+        // 수동(~되다 계열)
+        const doeMatch = s.match(/^(.{2,})(되었던|되던|되는|된|될|되다|되어|돼)$/);
+        if (doeMatch) return { stem: doeMatch[1], voice: 'passive' };
+
+        // ~받다 계열 (수동)
+        const batMatch = s.match(/^(.{2,})(받았던|받던|받는|받은|받을|받다)$/);
+        if (batMatch) return { stem: batMatch[1], voice: 'passive' };
+
+        // ~시키다 계열 (능동)
+        const sikMatch = s.match(/^(.{1,})(시켰던|시키던|시키는|시킨|시킬|시키다|시켜)$/);
+        if (sikMatch) return { stem: sikMatch[1], voice: 'active' };
+
+        // ~하다 계열 (능동/형용사)
+        const haMatch = s.match(/^(.{1,})(했던|하던|하는|한|할|하다|하게|하여|해)$/);
+        if (haMatch) return { stem: haMatch[1], voice: 'active' };
+
+        // ~적 / ~적인 / ~적으로
+        const jeokMatch = s.match(/^(.{2,})(적으로|적인|적)$/);
+        if (jeokMatch) return { stem: jeokMatch[1], voice: 'neutral' };
+
+        // ~스러운 / ~스런 / ~스럽다 / ~스럽게
+        const seuMatch = s.match(/^(.{1,})(스러운|스런|스럽다|스럽게)$/);
+        if (seuMatch) return { stem: seuMatch[1], voice: 'neutral' };
+
+        // ~로운 / ~론 / ~롭다 / ~롭게
+        const roMatch = s.match(/^(.{1,})(로운|론|롭다|롭게)$/);
+        if (roMatch) return { stem: roMatch[1], voice: 'neutral' };
+
+        // ~히 부사형 (예: 급격히 -> 급격, 빈번히 -> 빈번)
+        const hiMatch = s.match(/^(.{2,})히$/);
+        if (hiMatch) return { stem: hiMatch[1], voice: 'neutral' };
+
+        // 일반 동사/형용사 기본형 (~다)
+        const daMatch = s.match(/^(.{1,})다$/);
+        if (daMatch) return { stem: daMatch[1], voice: 'active' };
+
+        // 일반 관형형 (~는 / ~은 / ~던)
+        const vEndMatch = s.match(/^(.{2,})(는|은|던)$/);
+        if (vEndMatch) return { stem: vEndMatch[1], voice: 'neutral' };
+
+        return { stem: s, voice: 'neutral' };
+    }
+
     function isFlexibleMatch(userInput, meanings) {
         const userParts = userInput.split(/[,/]+/).map(s => s.trim().replace(/[\s~…]+/g, '')).filter(Boolean);
         if (userParts.length === 0) return false;
 
         return userParts.some(cleanInput => {
             const normInput = normalizeKoreanModifier(cleanInput);
+            const stemInputInfo = extractKoreanStem(cleanInput);
+            const noParticleInput = stripLeadingParticle(cleanInput);
+
             return meanings.some(meaning => {
                 const cleanMeaning = String(meaning).replace(/[\s~…]+/g, '');
-                if (cleanMeaning === cleanInput) return true;
+                const noParticleMeaning = stripLeadingParticle(cleanMeaning);
+                if (cleanMeaning === cleanInput || noParticleMeaning === noParticleInput) return true;
 
                 // 한국어 관형형 어미 변형 일치 (예: 시도하는 ↔ 시도한, 미수에그치는 ↔ 미수에그친)
                 const normMeaning = normalizeKoreanModifier(cleanMeaning);
@@ -2126,26 +2443,49 @@
                     return true;
                 }
 
-                let isSynonymMatch = false;
-                synonymGroups.forEach(group => {
-                    const matchInput = group.find(g => cleanInput.includes(g));
-                    const matchMeaning = group.find(g => cleanMeaning.includes(g));
-                    if (matchInput && matchMeaning) {
-                        const tailInput = cleanInput.replace(matchInput, '');
-                        const tailMeaning = cleanMeaning.replace(matchMeaning, '');
-                        if (tailInput === tailMeaning || normalizeKoreanModifier(cleanInput).replace(matchInput, '') === normalizeKoreanModifier(cleanMeaning).replace(matchMeaning, '')) {
-                            isSynonymMatch = true;
-                        }
-                    }
-                });
-                if (isSynonymMatch) return true;
-
-                // 능동(~한/~하는/~하다)과 수동(~된/~되는/~되다)이 서로 다르면 오타 허용에서 제외
+                // 능동(~한/~하는/~하다)과 수동(~된/~되는/~되다)이 서로 다르면 동의어·오타 허용에서 제외
+                const stemMeaningInfo = extractKoreanStem(cleanMeaning);
                 const isVoiceConflict =
                     (normInput.endsWith('<MOD_HA>') && normMeaning.endsWith('<MOD_DOE>')) ||
                     (normInput.endsWith('<MOD_DOE>') && normMeaning.endsWith('<MOD_HA>')) ||
                     (cleanInput.endsWith('하다') && cleanMeaning.endsWith('되다')) ||
-                    (cleanInput.endsWith('되다') && cleanMeaning.endsWith('하다'));
+                    (cleanInput.endsWith('되다') && cleanMeaning.endsWith('하다')) ||
+                    (stemInputInfo.voice === 'active' && stemMeaningInfo.voice === 'passive') ||
+                    (stemInputInfo.voice === 'passive' && stemMeaningInfo.voice === 'active');
+
+                if (!isVoiceConflict) {
+                    // 어간 완전 일치 (예: 명확하다 ↔ 명확한 ↔ 명확히, 구입 ↔ 구입하다)
+                    if (stemInputInfo.stem.length >= 2 && stemInputInfo.stem === stemMeaningInfo.stem) {
+                        return true;
+                    }
+
+                    // 동의어 그룹 매칭 (1: 어간/원형 완전 일치, 2: 2글자 이상 복합어 치환 일치)
+                    let isSynonymMatch = false;
+                    for (const group of synonymGroups) {
+                        const exactInput = group.includes(cleanInput) || group.includes(noParticleInput) || group.includes(stemInputInfo.stem);
+                        const exactMeaning = group.includes(cleanMeaning) || group.includes(noParticleMeaning) || group.includes(stemMeaningInfo.stem);
+                        if (exactInput && exactMeaning) {
+                            isSynonymMatch = true;
+                            break;
+                        }
+
+                        const matchInput = group.find(g => g.length >= 2 && cleanInput.includes(g));
+                        const matchMeaning = group.find(g => g.length >= 2 && cleanMeaning.includes(g));
+                        if (matchInput && matchMeaning) {
+                            const tailInput = cleanInput.replace(matchInput, '');
+                            const tailMeaning = cleanMeaning.replace(matchMeaning, '');
+                            const normTailInput = normalizeKoreanModifier(cleanInput).replace(matchInput, '');
+                            const normTailMeaning = normalizeKoreanModifier(cleanMeaning).replace(matchMeaning, '');
+                            const stemTailInput = stemInputInfo.stem.replace(matchInput, '');
+                            const stemTailMeaning = stemMeaningInfo.stem.replace(matchMeaning, '');
+                            if (tailInput === tailMeaning || normTailInput === normTailMeaning || stemTailInput === stemTailMeaning) {
+                                isSynonymMatch = true;
+                                break;
+                            }
+                        }
+                    }
+                    if (isSynonymMatch) return true;
+                }
 
                 if (!isVoiceConflict && cleanMeaning.length >= 4 && cleanInput.length >= 4) {
                     if (getEditDistance(cleanMeaning, cleanInput) <= 1) return true;
@@ -3045,19 +3385,153 @@
         }
     }
 
-    async function fetchDictionaryEntry(word) {
-        const key = word.trim().toLowerCase();
-        if (dictCache.has(key)) return dictCache.get(key);
+    function cleanKoWikitext(raw) {
+        if (!raw) return '';
+        let s = raw
+            .replace(/<!--[\s\S]*?-->/g, '')
+            .replace(/<ref[^>]*>[\s\S]*?<\/ref>/gi, '')
+            .replace(/<[^>]+>/g, '');
 
-        try {
-            const cachedStr = sessionStorage.getItem('dict_v2_' + key);
-            if (cachedStr) {
-                const parsed = JSON.parse(cachedStr);
-                dictCache.set(key, parsed);
-                return parsed;
+        // Handle common templates safely
+        for (let i = 0; i < 3; i++) {
+            s = s.replace(/\{\{([^{}]*)\}\}/g, (_, inner) => {
+                const parts = inner.split('|').map(p => p.trim()).filter(Boolean);
+                if (parts.length === 0) return '';
+                const name = parts[0].toLowerCase();
+                if (['l', 'm', 'link', '링크', '언어'].includes(name)) {
+                    return parts[parts.length - 1] || '';
+                }
+                if (['lb', 'label', '라벨', '분야'].includes(name)) {
+                    const labels = parts.slice(name === '분야' ? 1 : 2).filter(p => !p.includes('='));
+                    return labels.length ? `(${labels.join(', ')})` : '';
+                }
+                if (parts.length === 1 && parts[0].length <= 8 && !parts[0].includes('=')) {
+                    return `(${parts[0]})`;
+                }
+                return '';
+            });
+        }
+
+        s = s
+            .replace(/\[\[(?:[^|\]]*\|)?([^\]]+)\]\]/g, '$1')
+            .replace(/'{2,5}/g, '')
+            .replace(/\s+/g, ' ')
+            .trim();
+
+        return s;
+    }
+
+    function parseKoWiktionaryEnglishSection(wikitext) {
+        if (!wikitext) return [];
+        const lines = wikitext.split(/\r?\n/);
+        let inEnglish = false;
+        let currentPos = '';
+        const ignoredSections = new Set(['발음', '어원', '유의어', '반의어', '파생어', '합성어', '관련 어휘', '참고', '번역', '바깥 고리', '각주', '관용구']);
+        const subPosSet = new Set(['타동사', '자동사', '가산', '불가산', '비교급', '최상급']);
+        const results = [];
+        const perPosCount = {};
+
+        for (const rawLine of lines) {
+            const line = rawLine.trim();
+            const h2 = line.match(/^==\s*([^=]+?)\s*==$/);
+            if (h2) {
+                const title = h2[1].trim();
+                if (title === '영어') {
+                    inEnglish = true;
+                    currentPos = '';
+                    continue;
+                } else if (inEnglish) {
+                    break;
+                }
             }
-        } catch (e) {}
+            if (!inEnglish) continue;
 
+            const h3 = line.match(/^===\s*([^=]+?)\s*===$/);
+            if (h3) {
+                const title = h3[1].trim();
+                if (ignoredSections.has(title)) {
+                    currentPos = '';
+                } else {
+                    currentPos = title;
+                }
+                continue;
+            }
+
+            const h4 = line.match(/^====\s*([^=]+?)\s*====$/);
+            if (h4) {
+                const title = h4[1].trim();
+                if (!subPosSet.has(title) && !ignoredSections.has(title) && !currentPos) {
+                    currentPos = title;
+                }
+                continue;
+            }
+
+            if (/^#\s+/.test(line) && !/^#[:*#]/.test(line)) {
+                const cleaned = cleanKoWikitext(line.replace(/^#\s+/, ''));
+                if (!cleaned) continue;
+                const posKey = currentPos || '뜻';
+                perPosCount[posKey] = (perPosCount[posKey] || 0) + 1;
+                if (perPosCount[posKey] <= 3 && results.length < 6) {
+                    results.push({ pos: currentPos, definition: cleaned });
+                }
+            }
+        }
+        return results;
+    }
+
+    async function fetchKoWiktionaryPage(title) {
+        try {
+            const url = `https://ko.wiktionary.org/w/api.php?action=query&titles=${encodeURIComponent(title)}&prop=revisions&rvprop=content&rvslots=main&format=json&origin=*`;
+            const res = await fetch(url);
+            if (!res.ok) return [];
+            const data = await res.json();
+            const pages = data && data.query && data.query.pages ? Object.values(data.query.pages) : [];
+            const page = pages[0];
+            if (!page || page.missing !== undefined || !Array.isArray(page.revisions) || !page.revisions[0]) {
+                return [];
+            }
+            const rev = page.revisions[0];
+            const wikitext = (rev.slots && rev.slots.main && rev.slots.main['*']) || rev['*'] || '';
+            return parseKoWiktionaryEnglishSection(wikitext);
+        } catch (e) {
+            return [];
+        }
+    }
+
+    function getLemmaCandidates(key) {
+        const candidates = [];
+        if (key.length <= 3) return candidates;
+        if (key.endsWith('ied') && key.length > 4) candidates.push(key.slice(0, -3) + 'y');
+        if (key.endsWith('ed') && key.length > 4) {
+            candidates.push(key.slice(0, -1)); // postponed -> postpone
+            candidates.push(key.slice(0, -2)); // attempted -> attempt
+        }
+        if (key.endsWith('ing') && key.length > 5) {
+            candidates.push(key.slice(0, -3));
+            candidates.push(key.slice(0, -3) + 'e');
+        }
+        if (key.endsWith('ies') && key.length > 4) candidates.push(key.slice(0, -3) + 'y');
+        if (key.endsWith('es') && key.length > 4) candidates.push(key.slice(0, -2));
+        if (key.endsWith('s') && !key.endsWith('ss') && key.length > 3) candidates.push(key.slice(0, -1));
+        return Array.from(new Set(candidates)).filter(c => c !== key);
+    }
+
+    async function fetchKoDictionaryEntry(key) {
+        const directDefs = await fetchKoWiktionaryPage(key);
+        if (directDefs.length > 0) {
+            return { koDefs: directDefs, koLemma: '', koSource: '위키낱말사전' };
+        }
+        const candidates = getLemmaCandidates(key);
+        for (const cand of candidates) {
+            const lemmaDefs = await fetchKoWiktionaryPage(cand);
+            if (lemmaDefs.length > 0) {
+                return { koDefs: lemmaDefs, koLemma: cand, koSource: '위키낱말사전' };
+            }
+        }
+        return { koDefs: [], koLemma: '', koSource: '' };
+    }
+
+    async function fetchEnglishDictionaryEntry(key) {
         let result = null;
         try {
             const res = await fetch(`https://api.dictionaryapi.dev/api/v2/entries/en/${encodeURIComponent(key)}`);
@@ -3077,18 +3551,20 @@
                 if (entry && Array.isArray(entry.meanings)) {
                     for (const m of entry.meanings) {
                         const pos = m.partOfSpeech || '';
-                        const firstDef = Array.isArray(m.definitions) && m.definitions[0];
-                        if (firstDef && firstDef.definition) {
-                            defs.push({
-                                pos,
-                                definition: firstDef.definition,
-                                example: firstDef.example || ''
-                            });
+                        const defList = Array.isArray(m.definitions) ? m.definitions.slice(0, 2) : [];
+                        for (const defObj of defList) {
+                            if (defObj && defObj.definition && defs.length < 3) {
+                                defs.push({
+                                    pos,
+                                    definition: defObj.definition,
+                                    example: defObj.example || ''
+                                });
+                            }
                         }
                         if (Array.isArray(m.synonyms)) {
                             m.synonyms.forEach(s => { if (synSet.size < 4) synSet.add(s); });
                         }
-                        if (defs.length >= 2) break;
+                        if (defs.length >= 3) break;
                     }
                 }
                 result = { phonetic, audio, defs, synonyms: Array.from(synSet), source: 'Wiktionary' };
@@ -3103,9 +3579,36 @@
             }
         }
 
-        if (!result) result = { phonetic: '', audio: '', defs: [], synonyms: [], source: '' };
+        return result || { phonetic: '', audio: '', defs: [], synonyms: [], source: '' };
+    }
+
+    async function fetchDictionaryEntry(word) {
+        const key = word.trim().toLowerCase();
+        if (dictCache.has(key)) return dictCache.get(key);
+
+        try {
+            const cachedStr = sessionStorage.getItem('dict_v3_' + key);
+            if (cachedStr) {
+                const parsed = JSON.parse(cachedStr);
+                dictCache.set(key, parsed);
+                return parsed;
+            }
+        } catch (e) {}
+
+        const [enResult, koResult] = await Promise.all([
+            fetchEnglishDictionaryEntry(key),
+            fetchKoDictionaryEntry(key)
+        ]);
+
+        const result = {
+            ...enResult,
+            koDefs: koResult.koDefs,
+            koLemma: koResult.koLemma,
+            koSource: koResult.koSource
+        };
+
         dictCache.set(key, result);
-        try { sessionStorage.setItem('dict_v2_' + key, JSON.stringify(result)); } catch (e) {}
+        try { sessionStorage.setItem('dict_v3_' + key, JSON.stringify(result)); } catch (e) {}
         return result;
     }
 
@@ -3174,6 +3677,8 @@
         const phonetic = dictData ? dictData.phonetic : '';
         const audio = dictData ? dictData.audio : '';
         const defs = dictData ? dictData.defs : [];
+        const koDefs = (dictData && Array.isArray(dictData.koDefs)) ? dictData.koDefs : [];
+        const koLemma = dictData ? dictData.koLemma : '';
         const synonyms = (dictData && Array.isArray(dictData.synonyms)) ? dictData.synonyms : [];
 
         const naverUrl = `https://en.dict.naver.com/#/search?query=${encodeURIComponent(word)}`;
@@ -3188,25 +3693,66 @@
                 </div>
             `;
         } else {
-            const koHtml = meanings ? `<div class="dict-ko-meaning">${escapeHtml(meanings)}</div>` : '';
+            let koSectionHtml = '';
+            const koLabel = koLemma
+                ? `사전 뜻 (위키낱말사전 · 원형: ${escapeHtml(koLemma)})`
+                : '사전 뜻 (위키낱말사전)';
+
+            if (loading) {
+                koSectionHtml = `
+                    <div class="dict-ko-section">
+                        <div class="dict-section-label"><span>${koLabel}</span></div>
+                        <div class="dict-ko-list"><span style="color: var(--text-muted);">한국어 사전 뜻 불러오는 중...</span></div>
+                    </div>
+                `;
+            } else if (koDefs.length > 0) {
+                koSectionHtml = `
+                    <div class="dict-ko-section">
+                        <div class="dict-section-label"><span>${koLabel}</span></div>
+                        <div class="dict-ko-list">${koDefs.map(d => `
+                            <div class="dict-ko-item">
+                                ${d.pos ? `<span class="dict-ko-pos">${escapeHtml(d.pos)}</span>` : ''}
+                                <div>${escapeHtml(d.definition)}</div>
+                            </div>
+                        `).join('')}</div>
+                    </div>
+                `;
+            } else {
+                koSectionHtml = `
+                    <div class="dict-ko-section">
+                        <div class="dict-section-label"><span>사전 뜻 (위키낱말사전)</span></div>
+                        <div class="dict-ko-list"><span style="color: var(--text-muted); font-size: 12px;">등록된 한국어 표제어가 없습니다. 아래 네이버/구글 사전을 확인하세요.</span></div>
+                    </div>
+                `;
+            }
+
             let enHtml = '';
             if (loading) {
-                enHtml = `<div class="dict-en-list"><span style="color: var(--text-muted);">공식 사전 발음·영영 뜻 불러오는 중...</span></div>`;
+                enHtml = `<div class="dict-en-list"><span style="color: var(--text-muted);">영영 사전 발음·뜻 불러오는 중...</span></div>`;
             } else if (defs.length > 0) {
-                enHtml = `<div class="dict-en-list">${defs.map(d => `
-                    <div class="dict-en-item">
-                        ${d.pos ? `<span class="dict-pos-badge">${escapeHtml(d.pos)}</span>` : ''}
-                        <div>
-                            <div>${escapeHtml(d.definition)}</div>
-                            ${d.example ? `<div class="dict-example">"${escapeHtml(d.example)}"</div>` : ''}
+                enHtml = `
+                    <div class="dict-section-label"><span>영영 사전</span></div>
+                    <div class="dict-en-list">${defs.map(d => `
+                        <div class="dict-en-item">
+                            ${d.pos ? `<span class="dict-pos-badge">${escapeHtml(d.pos)}</span>` : ''}
+                            <div>
+                                <div>${escapeHtml(d.definition)}</div>
+                                ${d.example ? `<div class="dict-example">"${escapeHtml(d.example)}"</div>` : ''}
+                            </div>
                         </div>
-                    </div>
-                `).join('')}</div>`;
+                    `).join('')}</div>
+                `;
             }
+
             const synHtml = (!loading && synonyms.length > 0)
                 ? `<div style="font-size: 12px; color: var(--text-muted); margin-bottom: 8px;"><strong style="color: var(--text-sub);">유의어:</strong> ${escapeHtml(synonyms.join(', '))}</div>`
                 : '';
-            bodySection = koHtml + enHtml + synHtml;
+
+            const myMeaningHtml = meanings
+                ? `<div class="dict-my-meaning"><span class="dict-my-badge">내 단어장</span>${escapeHtml(meanings)}</div>`
+                : '';
+
+            bodySection = koSectionHtml + enHtml + synHtml + myMeaningHtml;
         }
 
         pop.innerHTML = `
