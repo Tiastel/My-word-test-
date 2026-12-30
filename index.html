@@ -26,7 +26,7 @@
     <style>
         :root {
             --bg-gradient: linear-gradient(135deg, #e0c3fc 0%, #8ec5fc 100%);
-            --surface: rgba(255, 255, 255, 0.94);
+            --surface: rgba(255, 255, 255, 0.96);
             --surface-solid: #ffffff;
             --surface-muted: #f8f9fc;
             --border: #e2e8f0;
@@ -68,7 +68,6 @@
 
         body {
             background: var(--bg-gradient);
-            background-attachment: fixed;
             padding: 16px;
             display: flex;
             justify-content: center;
@@ -80,9 +79,7 @@
 
         .container {
             background: var(--surface);
-            backdrop-filter: blur(12px);
-            -webkit-backdrop-filter: blur(12px);
-            border: 1px solid rgba(255, 255, 255, 0.6);
+            border: 1px solid rgba(255, 255, 255, 0.7);
             padding: 22px 24px;
             border-radius: var(--radius-lg);
             box-shadow: var(--shadow-card);
@@ -289,6 +286,7 @@
             overflow-y: auto;
             overflow-x: auto;
             -webkit-overflow-scrolling: touch;
+            contain: layout style;
             border: 1px solid var(--border);
             border-radius: var(--radius-md);
             margin-bottom: 12px;
@@ -341,6 +339,41 @@
 
         .col-check {
             width: 44px;
+        }
+
+        .col-date {
+            width: 118px;
+        }
+
+        .note-date-cell {
+            font-size: 12.5px;
+            color: var(--text-sub);
+            line-height: 1.35;
+            white-space: nowrap;
+        }
+
+        .note-date-day {
+            display: block;
+            font-weight: 700;
+            color: var(--text-main);
+        }
+
+        .note-date-time {
+            display: inline-block;
+            color: var(--text-muted);
+            font-size: 12px;
+        }
+
+        .note-wrong-count {
+            display: inline-block;
+            margin-left: 4px;
+            padding: 1px 5px;
+            border-radius: 999px;
+            background: #fee2e2;
+            color: var(--danger);
+            font-size: 11px;
+            font-weight: 800;
+            vertical-align: middle;
         }
 
         .word-cell {
@@ -1289,6 +1322,18 @@
                 font-size: 12px;
             }
 
+            .col-date {
+                width: 82px;
+            }
+
+            .note-date-cell {
+                font-size: 11px;
+            }
+
+            .note-date-time {
+                font-size: 10.5px;
+            }
+
             .word-cell {
                 font-size: 13.5px;
                 min-width: 96px;
@@ -1346,7 +1391,7 @@
         }
     </style>
 
-    <script src="words.js?v=20261120_v9" charset="UTF-8"></script>
+    <script src="words.js?v=20261229_v10" charset="UTF-8" defer></script>
 </head>
 <body>
 
@@ -1439,8 +1484,9 @@
                 <thead>
                     <tr>
                         <th class="col-no">NO</th>
-                        <th style="width: 26%;">단어 (Word)</th>
+                        <th style="width: 22%;">단어 (Word)</th>
                         <th>정답 (Meaning)</th>
+                        <th class="col-date">오답 일시</th>
                         <th style="width: 148px;">관리</th>
                     </tr>
                 </thead>
@@ -1559,6 +1605,7 @@
     }
 
     const DATA_VERSION = '20261229-proper-noun-clean-v10';
+    const MANAGE_OVERLAY_KEY = 'manageOverlay_v1';
     const MANAGE_PAGE_SIZE = 100;
 
     const synonymGroups = [
@@ -1786,6 +1833,8 @@
     let incorrectWords = [];
     let myBookList = [];
     let mainManageList = [];
+    let defaultWordsMap = new Map();
+    let manageOverlay = null;
     let studyHistory = {};
     let selectedHistoryDate = null;
 
@@ -1958,8 +2007,210 @@
         el.classList.toggle('revealed');
     }
 
+    // ---------- Lightweight Delta Storage for 14k+ Word Pool ----------
+    function createEmptyManageOverlay() {
+        return {
+            added: [],
+            edited: {},
+            deleted: [],
+            testCounts: {},
+            replacedAll: null
+        };
+    }
+
+    function attachSearchMeta(item) {
+        const safeMeanings = normalizeMeanings(item.meanings);
+        item.meanings = safeMeanings;
+        item._searchWord = String(item.word || '').toLowerCase();
+        item._searchMeanings = safeMeanings.join(', ').toLowerCase();
+        return item;
+    }
+
+    function loadOrMigrateManageOverlay() {
+        try {
+            const raw = localStorage.getItem(MANAGE_OVERLAY_KEY);
+            if (raw) {
+                const parsed = JSON.parse(raw);
+                if (parsed && typeof parsed === 'object') {
+                    // 기존 1.5MB+ 구버전 풀 캐시가 남아 있으면 정리
+                    if (localStorage.getItem('myManageList')) {
+                        localStorage.removeItem('myManageList');
+                    }
+                    return {
+                        added: Array.isArray(parsed.added) ? parsed.added : [],
+                        edited: (parsed.edited && typeof parsed.edited === 'object') ? parsed.edited : {},
+                        deleted: Array.isArray(parsed.deleted) ? parsed.deleted : [],
+                        testCounts: (parsed.testCounts && typeof parsed.testCounts === 'object') ? parsed.testCounts : {},
+                        replacedAll: Array.isArray(parsed.replacedAll) ? parsed.replacedAll : null
+                    };
+                }
+            }
+        } catch (e) {}
+
+        // 구버전 myManageList가 있으면 사용자 수정/추가/삭제/출제횟수만 경량 마이그레이션
+        const overlay = createEmptyManageOverlay();
+        try {
+            const legacyRaw = localStorage.getItem('myManageList');
+            if (legacyRaw) {
+                const legacyList = JSON.parse(legacyRaw);
+                if (Array.isArray(legacyList) && legacyList.length > 0) {
+                    const presentDefaults = new Set();
+                    for (let i = 0; i < legacyList.length; i++) {
+                        const item = legacyList[i];
+                        if (!item || !item.word) continue;
+                        const lower = String(item.word).toLowerCase();
+                        const hasDefault = defaultWordsMap.has(lower);
+                        if (hasDefault) presentDefaults.add(lower);
+
+                        if (item.testCount > 0) {
+                            overlay.testCounts[lower] = item.testCount;
+                        }
+                        if (item.userEdited) {
+                            const clean = { word: item.word, meanings: normalizeMeanings(item.meanings), userEdited: true };
+                            if (hasDefault) {
+                                overlay.edited[lower] = clean;
+                            } else {
+                                overlay.added.push(clean);
+                            }
+                        } else if (!hasDefault) {
+                            overlay.added.push({ word: item.word, meanings: normalizeMeanings(item.meanings), userEdited: true });
+                        }
+                    }
+
+                    if (typeof defaultWords !== 'undefined' && defaultWords.length > 0) {
+                        for (let i = 0; i < defaultWords.length; i++) {
+                            const lower = defaultWords[i].word.toLowerCase();
+                            if (!presentDefaults.has(lower)) {
+                                overlay.deleted.push(lower);
+                            }
+                        }
+                    }
+                }
+                localStorage.removeItem('myManageList');
+            }
+        } catch (e) {
+            localStorage.removeItem('myManageList');
+        }
+
+        safeSetStorage(MANAGE_OVERLAY_KEY, overlay);
+        return overlay;
+    }
+
+    function saveManageOverlay() {
+        if (!manageOverlay) manageOverlay = createEmptyManageOverlay();
+        safeSetStorage(MANAGE_OVERLAY_KEY, manageOverlay);
+    }
+
+    function rebuildManageListFromOverlay() {
+        if (!manageOverlay) manageOverlay = createEmptyManageOverlay();
+        const counts = manageOverlay.testCounts || {};
+        const list = [];
+
+        if (Array.isArray(manageOverlay.replacedAll)) {
+            for (let i = 0; i < manageOverlay.replacedAll.length; i++) {
+                const w = manageOverlay.replacedAll[i];
+                const lower = String(w.word || '').toLowerCase();
+                list.push(attachSearchMeta({
+                    word: w.word,
+                    meanings: normalizeMeanings(w.meanings),
+                    userEdited: true,
+                    testCount: counts[lower] || 0,
+                    _source: 'replaced',
+                    _sourceIdx: i
+                }));
+            }
+            mainManageList = list;
+            return;
+        }
+
+        // 1. 사용자가 직접 추가한 단어 (상단 우선 노출)
+        for (let i = 0; i < manageOverlay.added.length; i++) {
+            const w = manageOverlay.added[i];
+            const lower = String(w.word || '').toLowerCase();
+            list.push(attachSearchMeta({
+                word: w.word,
+                meanings: normalizeMeanings(w.meanings),
+                userEdited: true,
+                testCount: counts[lower] || 0,
+                _source: 'added'
+            }));
+        }
+
+        // 2. 기본 단어장(words.js) + 수정/삭제 오버레이 적용
+        if (typeof defaultWords !== 'undefined' && defaultWords.length > 0) {
+            const deletedSet = new Set(manageOverlay.deleted);
+            const editedMap = manageOverlay.edited;
+            for (let i = 0; i < defaultWords.length; i++) {
+                const base = defaultWords[i];
+                const lower = base.word.toLowerCase();
+                if (deletedSet.has(lower)) continue;
+
+                const edited = editedMap[lower];
+                if (edited) {
+                    const editedLower = String(edited.word || '').toLowerCase();
+                    list.push(attachSearchMeta({
+                        word: edited.word,
+                        meanings: normalizeMeanings(edited.meanings),
+                        userEdited: true,
+                        testCount: counts[editedLower] || counts[lower] || 0,
+                        _source: 'default',
+                        _defaultKey: lower
+                    }));
+                } else {
+                    list.push({
+                        word: base.word,
+                        meanings: base.meanings,
+                        testCount: counts[lower] || 0,
+                        _source: 'default',
+                        _defaultKey: lower,
+                        _searchWord: lower,
+                        _searchMeanings: base.meanings.join(', ').toLowerCase()
+                    });
+                }
+            }
+        }
+
+        mainManageList = list;
+    }
+
+    function updateManageItem(index, updatedWord, updatedMeanings) {
+        const item = mainManageList[index];
+        if (!item) return;
+        const oldLower = String(item.word || '').toLowerCase();
+        const newLower = updatedWord.toLowerCase();
+
+        if (manageOverlay.testCounts[oldLower] && oldLower !== newLower) {
+            manageOverlay.testCounts[newLower] = manageOverlay.testCounts[oldLower];
+            delete manageOverlay.testCounts[oldLower];
+        }
+
+        if (item._source === 'replaced' && Array.isArray(manageOverlay.replacedAll)) {
+            const rIdx = manageOverlay.replacedAll.findIndex(w => w.word === item.word);
+            if (rIdx !== -1) {
+                manageOverlay.replacedAll[rIdx] = { word: updatedWord, meanings: updatedMeanings, userEdited: true };
+            }
+        } else if (item._source === 'added') {
+            const aIdx = manageOverlay.added.findIndex(w => w.word === item.word);
+            if (aIdx !== -1) {
+                manageOverlay.added[aIdx] = { word: updatedWord, meanings: updatedMeanings, userEdited: true };
+            }
+        } else if (item._defaultKey) {
+            manageOverlay.edited[item._defaultKey] = {
+                word: updatedWord,
+                meanings: updatedMeanings,
+                userEdited: true
+            };
+        }
+
+        item.word = updatedWord;
+        item.meanings = updatedMeanings;
+        item.userEdited = true;
+        attachSearchMeta(item);
+        saveManageOverlay();
+    }
+
     // ---------- Initialization ----------
-    window.onload = function() {
+    function initApp() {
         try {
             const parsed = JSON.parse(localStorage.getItem('incorrectWords'));
             if (Array.isArray(parsed)) {
@@ -1986,77 +2237,73 @@
         } catch (e) {}
 
         try {
-            const savedDataVersion = localStorage.getItem('words_dataset_version');
+            defaultWordsMap = new Map();
             if (typeof defaultWords !== 'undefined' && defaultWords.length > 0) {
-                const defaultMap = new Map(defaultWords.map(w => [w.word.toLowerCase(), w.meanings]));
-
-                if (savedDataVersion !== DATA_VERSION || !localStorage.getItem('myManageList')) {
-                    mainManageList = defaultWords.map(w => ({ word: w.word, meanings: [...w.meanings] }));
-                    localStorage.setItem('words_dataset_version', DATA_VERSION);
-                    safeSetStorage('myManageList', mainManageList);
-                } else {
-                    try {
-                        const savedManage = JSON.parse(localStorage.getItem('myManageList'));
-                        mainManageList = savedManage.map(item => {
-                            if (item.userEdited) return item;
-                            const newM = defaultMap.get(item.word.toLowerCase());
-                            return newM ? { ...item, meanings: [...newM] } : item;
-                        });
-                        safeSetStorage('myManageList', mainManageList);
-                    } catch (e) {
-                        mainManageList = defaultWords.map(w => ({ word: w.word, meanings: [...w.meanings] }));
-                    }
+                for (let i = 0; i < defaultWords.length; i++) {
+                    defaultWordsMap.set(defaultWords[i].word.toLowerCase(), defaultWords[i].meanings);
                 }
 
-                // 오답노트 동기화 (사용자 수정 단어는 보존)
-                let noteUpdated = false;
-                incorrectWords.forEach(item => {
-                    if (item.userEdited) return;
-                    const newMeanings = defaultMap.get(item.word.toLowerCase());
-                    if (newMeanings && JSON.stringify(item.meanings) !== JSON.stringify(newMeanings)) {
-                        item.meanings = [...newMeanings];
-                        noteUpdated = true;
-                    }
-                });
-                if (noteUpdated) safeSetStorage('incorrectWords', incorrectWords);
+                manageOverlay = loadOrMigrateManageOverlay();
+                rebuildManageListFromOverlay();
 
-                // 내 단어장 동기화 (사용자 수정 단어는 보존)
-                let bookUpdated = false;
-                myBookList.forEach(item => {
-                    if (item.userEdited) return;
-                    const newMeanings = defaultMap.get(item.word.toLowerCase());
-                    if (newMeanings && JSON.stringify(item.meanings) !== JSON.stringify(newMeanings)) {
-                        item.meanings = [...newMeanings];
-                        bookUpdated = true;
-                    }
-                });
-                if (bookUpdated) safeSetStorage('userCustomBookStore', myBookList);
-
-                // 학습 기록 동기화 (과거 구버전 뜻 잔재 정리)
-                let historyUpdated = false;
-                Object.keys(studyHistory).forEach(date => {
-                    const list = studyHistory[date];
-                    if (!Array.isArray(list)) return;
-                    list.forEach(item => {
+                const savedDataVersion = localStorage.getItem('words_dataset_version');
+                // 데이터 버전이 변경되었을 때만 보조 저장소(오답노트·내 단어장·학습기록) 1회 동기화
+                if (savedDataVersion !== DATA_VERSION) {
+                    let noteUpdated = false;
+                    incorrectWords.forEach(item => {
                         if (item.userEdited) return;
-                        const newMeanings = defaultMap.get(String(item.word || '').toLowerCase());
+                        const newMeanings = defaultWordsMap.get(item.word.toLowerCase());
                         if (newMeanings && JSON.stringify(item.meanings) !== JSON.stringify(newMeanings)) {
                             item.meanings = [...newMeanings];
-                            historyUpdated = true;
+                            noteUpdated = true;
                         }
                     });
-                });
-                if (historyUpdated) safeSetStorage('studyHistory', studyHistory);
+                    if (noteUpdated) safeSetStorage('incorrectWords', incorrectWords);
+
+                    let bookUpdated = false;
+                    myBookList.forEach(item => {
+                        if (item.userEdited) return;
+                        const newMeanings = defaultWordsMap.get(item.word.toLowerCase());
+                        if (newMeanings && JSON.stringify(item.meanings) !== JSON.stringify(newMeanings)) {
+                            item.meanings = [...newMeanings];
+                            bookUpdated = true;
+                        }
+                    });
+                    if (bookUpdated) safeSetStorage('userCustomBookStore', myBookList);
+
+                    let historyUpdated = false;
+                    Object.keys(studyHistory).forEach(date => {
+                        const list = studyHistory[date];
+                        if (!Array.isArray(list)) return;
+                        list.forEach(item => {
+                            if (item.userEdited) return;
+                            const newMeanings = defaultWordsMap.get(String(item.word || '').toLowerCase());
+                            if (newMeanings && JSON.stringify(item.meanings) !== JSON.stringify(newMeanings)) {
+                                item.meanings = [...newMeanings];
+                                historyUpdated = true;
+                            }
+                        });
+                    });
+                    if (historyUpdated) safeSetStorage('studyHistory', studyHistory);
+
+                    localStorage.setItem('words_dataset_version', DATA_VERSION);
+                }
             } else {
+                manageOverlay = createEmptyManageOverlay();
                 mainManageList = [];
             }
         } catch (e) {
-            mainManageList = (typeof defaultWords !== 'undefined') ? [...defaultWords] : [];
+            manageOverlay = createEmptyManageOverlay();
+            mainManageList = (typeof defaultWords !== 'undefined')
+                ? defaultWords.map(w => attachSearchMeta({ word: w.word, meanings: w.meanings, _source: 'default', _defaultKey: w.word.toLowerCase() }))
+                : [];
         }
 
         updateNavBadges();
         startNewTest();
-    };
+    }
+
+    document.addEventListener('DOMContentLoaded', initApp);
 
     function confirmResetManageToDefault() {
         if (typeof defaultWords === 'undefined' || defaultWords.length === 0) {
@@ -2069,9 +2316,11 @@
             confirmText: '동기화 실행',
             confirmClass: 'btn-warning',
             onConfirm: () => {
-                mainManageList = defaultWords.map(w => ({ word: w.word, meanings: [...w.meanings] }));
+                manageOverlay = createEmptyManageOverlay();
+                localStorage.removeItem('myManageList');
                 localStorage.setItem('words_dataset_version', DATA_VERSION);
-                saveManageList();
+                saveManageOverlay();
+                rebuildManageListFromOverlay();
                 manageCurrentPage = 1;
                 renderManageTable();
                 startNewTest();
@@ -2206,10 +2455,7 @@
             meanings: targetItem.meanings,
             onSave: (updatedWord, updatedMeanings) => {
                 if (manageIndex !== -1) {
-                    mainManageList[manageIndex].word = updatedWord;
-                    mainManageList[manageIndex].meanings = updatedMeanings;
-                    mainManageList[manageIndex].userEdited = true;
-                    saveManageList();
+                    updateManageItem(manageIndex, updatedWord, updatedMeanings);
                 }
 
                 currentQuestions[testIndex].word = updatedWord;
@@ -2244,39 +2490,79 @@
         });
     }
 
+    function pickLowestCountRandom(wordData, limit) {
+        const n = wordData.length;
+        const k = Math.min(limit, n);
+        if (k <= 0) return [];
+
+        const buckets = new Map();
+        for (let i = 0; i < n; i++) {
+            const c = wordData[i].testCount || 0;
+            let list = buckets.get(c);
+            if (!list) {
+                list = [];
+                buckets.set(c, list);
+            }
+            list.push(wordData[i]);
+        }
+
+        const sortedCounts = Array.from(buckets.keys()).sort((a, b) => a - b);
+        const picked = [];
+        for (let bIdx = 0; bIdx < sortedCounts.length; bIdx++) {
+            const bucket = buckets.get(sortedCounts[bIdx]);
+            const needed = k - picked.length;
+            if (bucket.length <= needed) {
+                for (let i = bucket.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    const tmp = bucket[i];
+                    bucket[i] = bucket[j];
+                    bucket[j] = tmp;
+                }
+                for (let i = 0; i < bucket.length; i++) picked.push(bucket[i]);
+            } else {
+                // Partial Fisher-Yates: 필요한 개수만큼만 스왑 (O(needed))
+                for (let i = 0; i < needed; i++) {
+                    const j = i + Math.floor(Math.random() * (bucket.length - i));
+                    const tmp = bucket[i];
+                    bucket[i] = bucket[j];
+                    bucket[j] = tmp;
+                    picked.push(bucket[i]);
+                }
+            }
+            if (picked.length >= k) break;
+        }
+        return picked;
+    }
+
     function startTestWithData(wordData, limit = getTestLimit()) {
         if (!wordData || wordData.length === 0) return;
         isCurrentTestGraded = false;
         closeDictPopover();
         document.getElementById('score-board').innerHTML = '';
 
-        wordData.forEach(w => {
-            if (typeof w.testCount === 'undefined') w.testCount = 0;
-            w._randomSeed = Math.random();
-        });
+        currentQuestions = pickLowestCountRandom(wordData, limit);
 
-        const sortedWords = [...wordData].sort((a, b) => {
-            if (a.testCount === b.testCount) return a._randomSeed - b._randomSeed;
-            return a.testCount - b.testCount;
-        });
-
-        const testCount = Math.min(limit, sortedWords.length);
-        currentQuestions = sortedWords.slice(0, testCount);
-
-        // 사용자 수정 단어가 아닌 경우에만 words.js 최신 뜻 반영
-        if (typeof defaultWords !== 'undefined' && defaultWords.length > 0) {
-            const defaultMap = new Map(defaultWords.map(w => [w.word.toLowerCase(), w.meanings]));
-            currentQuestions.forEach(q => {
-                if (q.userEdited) return;
-                const latestM = defaultMap.get(q.word.toLowerCase());
+        // 캐시된 defaultWordsMap 재사용 (매번 14k Map 생성 제거)
+        if (defaultWordsMap.size > 0) {
+            for (let i = 0; i < currentQuestions.length; i++) {
+                const q = currentQuestions[i];
+                if (q.userEdited) continue;
+                const latestM = defaultWordsMap.get(q.word.toLowerCase());
                 if (latestM && latestM.length > 0) {
-                    q.meanings = [...latestM];
+                    q.meanings = latestM;
                 }
-            });
+            }
         }
 
-        currentQuestions.forEach(q => { q.testCount += 1; });
-        if (wordData === mainManageList) saveManageList();
+        const isMainPool = (wordData === mainManageList);
+        for (let i = 0; i < currentQuestions.length; i++) {
+            const q = currentQuestions[i];
+            q.testCount = (q.testCount || 0) + 1;
+            if (isMainPool && manageOverlay) {
+                manageOverlay.testCounts[q.word.toLowerCase()] = q.testCount;
+            }
+        }
+        if (isMainPool) saveManageOverlay();
 
         renderTestRows();
     }
@@ -2499,10 +2785,9 @@
         const total = currentQuestions.length;
         if (total === 0) return;
 
-        let defaultMap = null;
-        if (typeof defaultWords !== 'undefined' && defaultWords.length > 0) {
-            defaultMap = new Map(defaultWords.map(w => [w.word.toLowerCase(), w.meanings]));
-        }
+        const defaultMap = defaultWordsMap.size > 0 ? defaultWordsMap : null;
+        const gradedAt = Date.now();
+        const isFirstGradeForThisTest = !isCurrentTestGraded;
 
         let finalScore = 0;
 
@@ -2531,8 +2816,22 @@
                 resultElement.className = 'result-text incorrect';
                 inputElement.classList.add('is-incorrect');
 
-                if (!incorrectWords.some(n => n.word === q.word)) {
-                    incorrectWords.push({ word: q.word, meanings: safeMeanings, timestamp: Date.now(), userEdited: !!q.userEdited });
+                const existingNote = incorrectWords.find(n => n.word === q.word);
+                if (!existingNote) {
+                    incorrectWords.push({
+                        word: q.word,
+                        meanings: safeMeanings,
+                        timestamp: gradedAt,
+                        wrongAt: gradedAt,
+                        wrongCount: 1,
+                        userEdited: !!q.userEdited
+                    });
+                } else if (isFirstGradeForThisTest) {
+                    existingNote.wrongAt = gradedAt;
+                    existingNote.wrongCount = (existingNote.wrongCount || 1) + 1;
+                    if (!existingNote.userEdited) {
+                        existingNote.meanings = safeMeanings;
+                    }
                 }
             }
         });
@@ -2660,6 +2959,26 @@
         return newArr;
     }
 
+    function formatWrongDateTime(ts) {
+        if (!ts || isNaN(Number(ts))) {
+            return { day: '-', time: '', full: '' };
+        }
+        const d = new Date(Number(ts));
+        if (isNaN(d.getTime())) {
+            return { day: '-', time: '', full: '' };
+        }
+        const y = d.getFullYear();
+        const m = String(d.getMonth() + 1).padStart(2, '0');
+        const day = String(d.getDate()).padStart(2, '0');
+        const hh = String(d.getHours()).padStart(2, '0');
+        const mm = String(d.getMinutes()).padStart(2, '0');
+        return {
+            day: `${y}.${m}.${day}`,
+            time: `${hh}:${mm}`,
+            full: `${y}년 ${m}월 ${day}일 ${hh}시 ${mm}분`
+        };
+    }
+
     function renderIncorrectNote() {
         const tbody = document.getElementById('note-body');
         tbody.innerHTML = '';
@@ -2667,7 +2986,7 @@
         updateNavBadges();
 
         if (incorrectWords.length === 0) {
-            tbody.innerHTML = `<tr><td colspan="4" class="empty-cell">오답노트가 비어있습니다. 시험에서 틀린 단어가 자동으로 이곳에 모입니다.</td></tr>`;
+            tbody.innerHTML = `<tr><td colspan="5" class="empty-cell">오답노트가 비어있습니다. 시험에서 틀린 단어가 자동으로 이곳에 모입니다.</td></tr>`;
             return;
         }
 
@@ -2675,12 +2994,20 @@
         const frag = document.createDocumentFragment();
         incorrectWords.forEach((q, index) => {
             const safeMeanings = normalizeMeanings(q.meanings);
+            const dt = formatWrongDateTime(q.wrongAt || q.timestamp);
+            const countBadge = (q.wrongCount && q.wrongCount > 1)
+                ? `<span class="note-wrong-count" title="총 ${q.wrongCount}회 오답">${q.wrongCount}회</span>`
+                : '';
             const tr = document.createElement('tr');
             tr.innerHTML = `
                 <td class="col-no">${index + 1}</td>
                 <td class="word-cell" style="color: var(--danger);">${renderWordTrigger(q.word, safeMeanings, 'note')}</td>
                 <td class="meaning-cell">
                     <div class="meaning-box ${hideClass}" onclick="toggleReveal(this)">${escapeHtml(safeMeanings.join(', '))}</div>
+                </td>
+                <td class="note-date-cell" title="${escapeHtml(dt.full)}">
+                    <span class="note-date-day">${escapeHtml(dt.day)}</span>
+                    <span class="note-date-time">${escapeHtml(dt.time)}</span>${countBadge}
                 </td>
                 <td class="action-cell">
                     <button class="btn btn-retest btn-sm" onclick="addNoteToBook(${index})">➕ 단어장</button>
@@ -2819,20 +3146,18 @@
 
     // ---------- Manage View (Paginated & Fast for 14,787+ words) ----------
     function saveManageList() {
-        safeSetStorage('myManageList', mainManageList);
+        saveManageOverlay();
     }
 
-    function getFilteredManageEntries() {
-        const kw = manageSearchKeyword.trim().toLowerCase();
-        if (!kw) {
-            return mainManageList.map((item, idx) => ({ item, idx }));
-        }
+    function getFilteredManageEntries(kw) {
         const results = [];
         for (let i = 0; i < mainManageList.length; i++) {
             const item = mainManageList[i];
-            const wordMatch = item.word.toLowerCase().includes(kw);
-            const meaningMatch = normalizeMeanings(item.meanings).join(', ').toLowerCase().includes(kw);
-            if (wordMatch || meaningMatch) {
+            const searchW = item._searchWord !== undefined ? item._searchWord : item.word.toLowerCase();
+            const searchM = item._searchMeanings !== undefined
+                ? item._searchMeanings
+                : normalizeMeanings(item.meanings).join(', ').toLowerCase();
+            if (searchW.includes(kw) || searchM.includes(kw)) {
                 results.push({ item, idx: i });
             }
         }
@@ -2844,14 +3169,15 @@
         tbody.innerHTML = '';
         document.getElementById('manage-count').textContent = mainManageList.length.toLocaleString();
 
-        const filtered = getFilteredManageEntries();
-        const totalFiltered = filtered.length;
+        const kw = manageSearchKeyword.trim().toLowerCase();
+        const filtered = kw ? getFilteredManageEntries(kw) : null;
+        const totalFiltered = filtered ? filtered.length : mainManageList.length;
         const totalPages = Math.max(1, Math.ceil(totalFiltered / MANAGE_PAGE_SIZE));
         if (manageCurrentPage > totalPages) manageCurrentPage = totalPages;
         if (manageCurrentPage < 1) manageCurrentPage = 1;
 
         const startIdx = (manageCurrentPage - 1) * MANAGE_PAGE_SIZE;
-        const pageItems = filtered.slice(startIdx, startIdx + MANAGE_PAGE_SIZE);
+        const endIdx = Math.min(startIdx + MANAGE_PAGE_SIZE, totalFiltered);
 
         document.getElementById('manage-page-num').textContent = `${manageCurrentPage} / ${totalPages}`;
         document.getElementById('manage-prev-btn').disabled = manageCurrentPage <= 1;
@@ -2863,14 +3189,15 @@
             return;
         }
 
-        const endNum = Math.min(startIdx + MANAGE_PAGE_SIZE, totalFiltered);
         document.getElementById('manage-page-info').textContent =
-            manageSearchKeyword.trim()
-                ? `검색 결과 ${totalFiltered.toLocaleString()}개 중 ${startIdx + 1}~${endNum}`
-                : `전체 ${totalFiltered.toLocaleString()}개 중 ${startIdx + 1}~${endNum}`;
+            kw
+                ? `검색 결과 ${totalFiltered.toLocaleString()}개 중 ${startIdx + 1}~${endIdx}`
+                : `전체 ${totalFiltered.toLocaleString()}개 중 ${startIdx + 1}~${endIdx}`;
 
         const frag = document.createDocumentFragment();
-        pageItems.forEach(({ item, idx }) => {
+        for (let p = startIdx; p < endIdx; p++) {
+            const item = filtered ? filtered[p].item : mainManageList[p];
+            const idx = filtered ? filtered[p].idx : p;
             const safeMeanings = normalizeMeanings(item.meanings);
             const tr = document.createElement('tr');
             tr.innerHTML = `
@@ -2883,7 +3210,7 @@
                 </td>
             `;
             frag.appendChild(tr);
-        });
+        }
         tbody.appendChild(frag);
         document.querySelector('#manage-view .table-container').scrollTop = 0;
     }
@@ -2913,8 +3240,20 @@
             return;
         }
 
-        mainManageList.unshift({ word: w, meanings: mArr, userEdited: true });
-        saveManageList();
+        const newEntry = { word: w, meanings: mArr, userEdited: true };
+        if (Array.isArray(manageOverlay.replacedAll)) {
+            manageOverlay.replacedAll.unshift(newEntry);
+        } else {
+            manageOverlay.added.unshift(newEntry);
+        }
+        mainManageList.unshift(attachSearchMeta({
+            word: w,
+            meanings: mArr,
+            userEdited: true,
+            testCount: 0,
+            _source: Array.isArray(manageOverlay.replacedAll) ? 'replaced' : 'added'
+        }));
+        saveManageOverlay();
         manageCurrentPage = 1;
         renderManageTable();
         wEl.value = '';
@@ -2931,8 +3270,7 @@
             word: item.word,
             meanings: item.meanings,
             onSave: (w, m) => {
-                mainManageList[index] = { ...item, word: w, meanings: m, userEdited: true };
-                saveManageList();
+                updateManageItem(index, w, m);
                 renderManageTable();
                 showToast(`'${w}' 단어가 수정되었습니다.`, 'success');
             }
@@ -2947,8 +3285,21 @@
             message: `'${target.word}' 단어를 전체 단어 풀에서 삭제할까요?`,
             confirmText: '삭제',
             onConfirm: () => {
+                if (target._source === 'replaced' && Array.isArray(manageOverlay.replacedAll)) {
+                    const rIdx = manageOverlay.replacedAll.findIndex(w => w.word === target.word);
+                    if (rIdx !== -1) manageOverlay.replacedAll.splice(rIdx, 1);
+                } else if (target._source === 'added') {
+                    const aIdx = manageOverlay.added.findIndex(w => w.word === target.word);
+                    if (aIdx !== -1) manageOverlay.added.splice(aIdx, 1);
+                } else if (target._defaultKey) {
+                    if (!manageOverlay.deleted.includes(target._defaultKey)) {
+                        manageOverlay.deleted.push(target._defaultKey);
+                    }
+                    delete manageOverlay.edited[target._defaultKey];
+                }
+                delete manageOverlay.testCounts[target.word.toLowerCase()];
                 mainManageList.splice(index, 1);
-                saveManageList();
+                saveManageOverlay();
                 renderManageTable();
                 showToast(`'${target.word}' 단어를 삭제했습니다.`, 'info');
             }
@@ -3246,13 +3597,19 @@
                         showToast(`단어 덱 ${validWords.length.toLocaleString()}개를 내 단어장에 불러왔습니다.`, 'success');
                     } else {
                         if (mode === 'overwrite') {
-                            mainManageList = validWords;
+                            manageOverlay = createEmptyManageOverlay();
+                            manageOverlay.replacedAll = validWords;
                         } else {
                             const existing = new Set(mainManageList.map(w => w.word.toLowerCase()));
                             const toAdd = validWords.filter(w => !existing.has(w.word.toLowerCase()));
-                            mainManageList = [...toAdd, ...mainManageList];
+                            if (Array.isArray(manageOverlay.replacedAll)) {
+                                manageOverlay.replacedAll = [...toAdd, ...manageOverlay.replacedAll];
+                            } else {
+                                manageOverlay.added = [...toAdd, ...manageOverlay.added];
+                            }
                         }
-                        saveManageList();
+                        saveManageOverlay();
+                        rebuildManageListFromOverlay();
                         if (currentView === 'manage') renderManageTable();
                         closeModal();
                         showToast(`단어 덱 ${validWords.length.toLocaleString()}개를 단어 풀에 반영했습니다.`, 'success');
@@ -3309,12 +3666,17 @@
                             const clean = { word: cw.word.trim(), meanings: normalizeMeanings(cw.meanings), userEdited: true };
                             const idx = manageMap.get(clean.word.toLowerCase());
                             if (idx !== undefined) {
-                                mainManageList[idx] = { ...mainManageList[idx], ...clean };
+                                updateManageItem(idx, clean.word, clean.meanings);
                             } else {
-                                mainManageList.unshift(clean);
+                                if (Array.isArray(manageOverlay.replacedAll)) {
+                                    manageOverlay.replacedAll.unshift(clean);
+                                } else {
+                                    manageOverlay.added.unshift(clean);
+                                }
                             }
                         });
-                        saveManageList();
+                        saveManageOverlay();
+                        rebuildManageListFromOverlay();
                     }
 
                     safeSetStorage('userCustomBookStore', myBookList);
