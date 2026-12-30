@@ -3689,7 +3689,7 @@
             bodySection = `
                 <div class="dict-spoiler-box">
                     <span>🔒 시험/가리기 중에는 뜻이 숨겨집니다</span>
-                    <button type="button" class="btn btn-outline btn-sm" onclick="revealActiveDictMeaning()">뜻 보기</button>
+                    <button type="button" class="btn btn-outline btn-sm" onclick="revealActiveDictMeaning(event)">뜻 보기</button>
                 </div>
             `;
         } else {
@@ -3781,8 +3781,10 @@
         playWordPronunciation(activeDictState.word, pop ? pop.dataset.audioUrl : '');
     }
 
-    function revealActiveDictMeaning() {
+    function revealActiveDictMeaning(event) {
+        if (event) event.stopPropagation();
         if (!activeDictState) return;
+        clearTimeout(dictCloseTimer);
         activeDictState.forceReveal = true;
         const key = activeDictState.word.trim().toLowerCase();
         renderDictPopoverContent(activeDictState, dictCache.get(key) || null, !dictCache.has(key));
@@ -3864,7 +3866,9 @@
             openDictPopover(trigger);
             return;
         }
-        if (!e.target.closest('#dict-popover')) {
+        const pop = document.getElementById('dict-popover');
+        const path = typeof e.composedPath === 'function' ? e.composedPath() : [];
+        if (!e.target.closest('#dict-popover') && !(pop && path.includes(pop))) {
             closeDictPopover();
         }
     });
