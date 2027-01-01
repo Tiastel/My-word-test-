@@ -401,6 +401,8 @@
             position: fixed;
             z-index: 1800;
             width: min(360px, calc(100vw - 24px));
+            max-height: min(460px, calc(100vh - 24px));
+            overflow-y: auto;
             background: #ffffff;
             border: 1px solid var(--border-strong);
             border-radius: 14px;
@@ -4144,28 +4146,41 @@
     }
 
     function revealActiveDictMeaning(event) {
-        if (event) event.stopPropagation();
+        if (event) {
+            event.preventDefault();
+            event.stopPropagation();
+        }
         if (!activeDictState) return;
+        clearTimeout(dictOpenTimer);
         clearTimeout(dictCloseTimer);
         activeDictState.forceReveal = true;
+        activeDictState.pinned = true;
         const key = activeDictState.word.trim().toLowerCase();
         renderDictPopoverContent(activeDictState, dictCache.get(key) || null, !dictCache.has(key));
         positionDictPopover(activeDictState.anchorEl);
     }
 
-    async function openDictPopover(triggerEl) {
+    async function openDictPopover(triggerEl, options = {}) {
         if (!triggerEl) return;
+        clearTimeout(dictOpenTimer);
         clearTimeout(dictCloseTimer);
+
+        const pinned = Boolean(options.pinned);
+        const pop = document.getElementById('dict-popover');
+
+        if (activeDictState && activeDictState.anchorEl === triggerEl && pop && pop.classList.contains('open')) {
+            if (pinned) activeDictState.pinned = true;
+            return;
+        }
 
         const word = triggerEl.getAttribute('data-word') || '';
         const meanings = triggerEl.getAttribute('data-meanings') || '';
         const context = triggerEl.getAttribute('data-context') || currentView;
         if (!word) return;
 
-        const state = { word, meanings, context, anchorEl: triggerEl, forceReveal: false };
+        const state = { word, meanings, context, anchorEl: triggerEl, forceReveal: false, pinned };
         activeDictState = state;
 
-        const pop = document.getElementById('dict-popover');
         const key = word.trim().toLowerCase();
         const hasCache = dictCache.has(key);
 
@@ -4197,11 +4212,16 @@
     // Event delegation for desktop hover & mobile touch on all .dict-word-trigger elements
     document.addEventListener('mouseover', (e) => {
         if (!isDesktopHoverDevice()) return;
+        if (activeDictState && activeDictState.pinned) return;
         const trigger = e.target.closest('.dict-word-trigger');
         if (trigger) {
             clearTimeout(dictCloseTimer);
+            const pop = document.getElementById('dict-popover');
+            if (activeDictState && activeDictState.anchorEl === trigger && pop && pop.classList.contains('open')) {
+                return;
+            }
             clearTimeout(dictOpenTimer);
-            dictOpenTimer = setTimeout(() => openDictPopover(trigger), 180);
+            dictOpenTimer = setTimeout(() => openDictPopover(trigger, { pinned: false }), 180);
             return;
         }
         if (e.target.closest('#dict-popover')) {
@@ -4211,13 +4231,14 @@
 
     document.addEventListener('mouseout', (e) => {
         if (!isDesktopHoverDevice()) return;
+        if (activeDictState && activeDictState.pinned) return;
         const leavingTrigger = e.target.closest('.dict-word-trigger');
         const leavingPop = e.target.closest('#dict-popover');
         if (leavingTrigger || leavingPop) {
             const toEl = e.relatedTarget;
             if (toEl && (toEl.closest('.dict-word-trigger') || toEl.closest('#dict-popover'))) return;
             clearTimeout(dictOpenTimer);
-            dictCloseTimer = setTimeout(closeDictPopover, 220);
+            dictCloseTimer = setTimeout(closeDictPopover, 300);
         }
     });
 
@@ -4225,12 +4246,18 @@
         const trigger = e.target.closest('.dict-word-trigger');
         if (trigger) {
             e.stopPropagation();
-            openDictPopover(trigger);
+            openDictPopover(trigger, { pinned: true });
             return;
         }
         const pop = document.getElementById('dict-popover');
         const path = typeof e.composedPath === 'function' ? e.composedPath() : [];
         if (!e.target.closest('#dict-popover') && !(pop && path.includes(pop))) {
+            closeDictPopover();
+        }
+    });
+
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && activeDictState) {
             closeDictPopover();
         }
     });
